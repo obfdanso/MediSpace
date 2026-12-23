@@ -96,7 +96,7 @@ export default function AuthPage() {
 
   if (signupSuccess) {
     return (
-      <div className="min-h-screen relative flex items-center justify-center overflow-hidden">
+      <div role="main" className="min-h-screen relative flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700" />
         <div className="relative z-10 w-full max-w-md mx-auto px-6">
           <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-white/50 dark:border-gray-700 p-10 text-center">
@@ -109,7 +109,7 @@ export default function AuthPage() {
             <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
               We sent a confirmation link to <span className="font-semibold text-gray-700 dark:text-gray-300">{signupEmail}</span>. Click the link to activate your account.
             </p>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mb-6">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
               If you do not receive it within a few minutes, check your spam folder.
             </p>
             <button
@@ -125,7 +125,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center overflow-hidden">
+    <div role="main" className="min-h-screen relative flex items-center justify-center overflow-hidden">
 
       <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700" />
 
@@ -158,7 +158,7 @@ export default function AuthPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/"
-            className="flex items-center gap-1.5 text-sm text-white/80 hover:text-white transition font-medium"
+            className="flex items-center gap-1.5 text-sm text-white hover:text-white transition font-medium"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -167,6 +167,7 @@ export default function AuthPage() {
           </Link>
           <button
             onClick={toggleTheme}
+            aria-label="Toggle theme"
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition border border-white/20"
           >
             {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -186,7 +187,7 @@ export default function AuthPage() {
           <h2 className="text-4xl font-bold leading-tight mb-4">
             Your health journey <br /> starts here
           </h2>
-          <p className="text-white/70 text-lg mb-10">
+          <p className="text-white/90 text-lg mb-10">
             Clear, private health answers whenever you need them.
           </p>
 
@@ -209,7 +210,7 @@ export default function AuthPage() {
             ))}
           </div>
 
-          <p className="mt-10 text-white/50 text-sm italic">
+          <p className="mt-10 text-white/90 text-sm italic">
             "The future of personal healthcare is intelligent, accessible, and always available."
           </p>
         </div>
@@ -239,16 +240,18 @@ export default function AuthPage() {
                 />
                 <button
                   onClick={() => { setActiveTab('login'); setLoginError('') }}
+                  aria-pressed={activeTab === 'login'}
                   className={`relative z-10 flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-300 ${
-                    activeTab === 'login' ? 'text-white' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                    activeTab === 'login' ? 'text-white' : 'text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                   }`}
                 >
                   Log In
                 </button>
                 <button
                   onClick={() => { setActiveTab('signup'); setSignupError('') }}
+                  aria-pressed={activeTab === 'signup'}
                   className={`relative z-10 flex-1 py-2.5 text-sm font-bold rounded-xl transition-all duration-300 ${
-                    activeTab === 'signup' ? 'text-white' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+                    activeTab === 'signup' ? 'text-white' : 'text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
                   }`}
                 >
                   Sign Up
@@ -262,7 +265,7 @@ export default function AuthPage() {
               {activeTab === 'login' && (
                 <form onSubmit={handleLogin} className="space-y-4">
                   {loginError && (
-                    <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+                    <div role="alert" className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
                       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
@@ -270,22 +273,23 @@ export default function AuthPage() {
                     </div>
                   )}
                   {loginNotice && (
-                    <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm px-4 py-3 rounded-xl">
+                    <div role="status" className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm px-4 py-3 rounded-xl">
                       {loginNotice}
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email address</label>
+                    <label htmlFor="auth-1" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email address</label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                       </div>
-                      <input
+                      <input id="auth-1"
                         type="email"
                         value={loginEmail}
+                        autoComplete="email"
                         onChange={e => setLoginEmail(e.target.value)}
                         placeholder="you@example.com"
                         className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
@@ -295,7 +299,7 @@ export default function AuthPage() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">Password</label>
+                      <label htmlFor="auth-2" className="block text-sm font-semibold text-gray-700 dark:text-gray-300">Password</label>
                       <button
                         type="button"
                         onClick={handleForgotPassword}
@@ -306,17 +310,18 @@ export default function AuthPage() {
                       </button>
                     </div>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <Lock className="w-4 h-4" />
                       </div>
-                      <input
+                      <input id="auth-2"
                         type={showLoginPassword ? 'text' : 'password'}
                         value={loginPassword}
+                        autoComplete="current-password"
                         onChange={e => setLoginPassword(e.target.value)}
                         placeholder="••••••••"
                         className="w-full pl-10 pr-11 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
                       />
-                      <button type="button" onClick={() => setShowLoginPassword(p => !p)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition">
+                      <button type="button" onClick={() => setShowLoginPassword(p => !p)} aria-label="Show or hide password" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600 transition">
                         {showLoginPassword ? (
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
@@ -364,7 +369,7 @@ export default function AuthPage() {
               {activeTab === 'signup' && (
                 <form onSubmit={handleSignup} className="space-y-4">
                   {signupError && (
-                    <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+                    <div role="alert" className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
                       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
@@ -373,16 +378,17 @@ export default function AuthPage() {
                   )}
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Full name</label>
+                    <label htmlFor="auth-3" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Full name</label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                       </div>
-                      <input
+                      <input id="auth-3"
                         type="text"
                         value={signupName}
+                        autoComplete="name"
                         onChange={e => setSignupName(e.target.value)}
                         placeholder="Your full name"
                         className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
@@ -391,16 +397,17 @@ export default function AuthPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email address</label>
+                    <label htmlFor="auth-4" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email address</label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                       </div>
-                      <input
+                      <input id="auth-4"
                         type="email"
                         value={signupEmail}
+                        autoComplete="email"
                         onChange={e => setSignupEmail(e.target.value)}
                         placeholder="you@example.com"
                         className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
@@ -409,19 +416,20 @@ export default function AuthPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Password</label>
+                    <label htmlFor="auth-5" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Password</label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <Lock className="w-4 h-4" />
                       </div>
-                      <input
+                      <input id="auth-5"
                         type={showSignupPassword ? 'text' : 'password'}
                         value={signupPassword}
+                        autoComplete="new-password"
                         onChange={e => setSignupPassword(e.target.value)}
                         placeholder={PASSWORD_HINT}
                         className="w-full pl-10 pr-11 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
                       />
-                      <button type="button" onClick={() => setShowSignupPassword(p => !p)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition">
+                      <button type="button" onClick={() => setShowSignupPassword(p => !p)} aria-label="Show or hide password" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600 transition">
                         {showSignupPassword ? (
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
@@ -437,19 +445,20 @@ export default function AuthPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm password</label>
+                    <label htmlFor="auth-6" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm password</label>
                     <div className="relative">
-                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                      <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
                         <ShieldCheck className="w-4 h-4" />
                       </div>
-                      <input
+                      <input id="auth-6"
                         type={showConfirmPassword ? 'text' : 'password'}
                         value={signupConfirm}
+                        autoComplete="new-password"
                         onChange={e => setSignupConfirm(e.target.value)}
                         placeholder="Re-enter your password"
                         className="w-full pl-10 pr-11 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
                       />
-                      <button type="button" onClick={() => setShowConfirmPassword(p => !p)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition">
+                      <button type="button" onClick={() => setShowConfirmPassword(p => !p)} aria-label="Show or hide password" className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600 transition">
                         {showConfirmPassword ? (
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
@@ -501,15 +510,15 @@ export default function AuthPage() {
               )}
 
               <div className="mt-6 pt-5 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                <div className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   Private by Design
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <Lock className="w-3.5 h-3.5 text-emerald-500" />
                   Encrypted connections
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500">
+                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
                   24/7 Available
                 </div>

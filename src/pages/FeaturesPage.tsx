@@ -21,7 +21,7 @@ export default function FeaturesPage() {
         <AuroraShaders />
       </div>
       <Navbar />
-      <div className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+      <div role="main" className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4 text-center">Features</h1>
           <p className="text-lg text-gray-600 dark:text-gray-400 text-center max-w-2xl mx-auto mb-12">

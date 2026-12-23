@@ -9,7 +9,7 @@ export default function SafetyPage() {
         <AuroraShaders />
       </div>
       <Navbar />
-      <div className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+      <div role="main" className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
             Safety & Privacy
@@ -28,8 +28,8 @@ export default function SafetyPage() {
             </ul>
             <p className="text-gray-600 dark:text-gray-300">
               MediSpace gives general information, not medical advice. In an emergency, call 112.
-              Read the full <Link to="/privacy" className="text-emerald-600 dark:text-emerald-400 hover:underline">privacy policy</Link> and{" "}
-              <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 hover:underline">medical disclaimer</Link>.
+              Read the full <Link to="/privacy" className="text-emerald-600 dark:text-emerald-400 underline">privacy policy</Link> and{" "}
+              <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 underline">medical disclaimer</Link>.
             </p>
           </div>
         </div>

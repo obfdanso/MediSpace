@@ -40,7 +40,7 @@ export default function Chat() {
         onNewChat={handleNewChat}
         refreshKey={sidebarRefreshKey}
       />
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <div role="main" className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ChatUI
           key={newChatKey}
           onNewMessage={handleNewMessage}

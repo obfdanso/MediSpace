@@ -290,7 +290,7 @@ export default function ChatUI({
       {/* Notices sit right above the composer instead of as full-width bars */}
       {emergency && <EmergencyNotice kind={emergency} onDismiss={() => setDismissedEmergencyId(emergencyMsg!.id)} />}
       {errorBanner && (
-        <div className="mb-2 flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300">
+        <div role="alert" className="mb-2 flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
           <p className="flex-1">{errorBanner}</p>
           <button onClick={() => setErrorBanner(null)} aria-label="Dismiss" className="opacity-60 hover:opacity-100">
@@ -330,6 +330,7 @@ export default function ChatUI({
       >
         <textarea
           ref={textareaRef}
+          aria-label="Your message"
           rows={1}
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -359,7 +360,7 @@ export default function ChatUI({
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[11px] text-stone-400 dark:text-stone-500">
+      <p className="mt-2 text-center text-[11px] text-stone-500 dark:text-stone-400">
         MediSpace can make mistakes and is not a substitute for professional medical advice. In an emergency, call{" "}
         <a href="tel:112" className="font-semibold text-red-700 dark:text-red-400 hover:underline">112</a>.
         {!isLoggedIn && (
@@ -377,11 +378,13 @@ export default function ChatUI({
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">
+      {/* Tells screen readers when a reply starts and ends, without reading every word as it types */}
+      <p role="status" className="sr-only">
+        {isStreaming ? "MediSpace is replying" : messages.at(-1)?.role === "ai" ? "Reply ready" : ""}
+      </p>
       {/* Slim top bar */}
       <div className="flex items-center justify-between gap-3 pl-14 md:pl-5 pr-4 h-14 shrink-0">
-        <span className="text-sm font-medium text-stone-500 dark:text-stone-400 truncate">
-          {isEmpty ? "" : "MediSpace"}
-        </span>
+        {isEmpty ? <span /> : <h1 className="text-sm font-medium text-stone-500 dark:text-stone-400 truncate">MediSpace</h1>}
         <div className="flex items-center gap-2">
           {!isLoggedIn ? (
             <>
@@ -456,7 +459,7 @@ export default function ChatUI({
                           onCaughtUp={() => { if (!msg.streaming) markAnimDone(msg.id); }}
                         />
                       ) : msg.streaming && !msg.content ? (
-                        <span className="inline-flex items-center gap-2 text-stone-400 dark:text-stone-500">
+                        <span className="inline-flex items-center gap-2 text-stone-500 dark:text-stone-400">
                           <span className="text-emerald-600 dark:text-emerald-400 text-lg animate-spin [animation-duration:2.5s]" aria-hidden>✻</span>
                           Thinking...
                         </span>

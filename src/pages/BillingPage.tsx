@@ -41,7 +41,7 @@ export default function BillingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div role="main" className="min-h-screen bg-gray-50 dark:bg-gray-950">
       {/* Header */}
       <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -50,11 +50,11 @@ export default function BillingPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
           </div>
-          <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">Settings</span>
+          <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Settings</h1>
         </div>
         <button
           onClick={() => navigate("/chat")}
-          className="text-sm text-emerald-600 hover:underline font-medium"
+          className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
         >
           ← Back to Chat
         </button>
@@ -72,10 +72,11 @@ export default function BillingPage() {
             <button
               key={id}
               onClick={() => setTab(id)}
+              aria-pressed={tab === id}
               className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all flex-1 sm:flex-none whitespace-nowrap ${
                 tab === id
                   ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-white shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                  : "text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               }`}
             >
               <Icon size={15} />
@@ -173,7 +174,7 @@ function PlanTab() {
       )}
 
       {message && (
-        <div className={`mb-6 px-5 py-3.5 rounded-xl text-sm font-medium flex items-center justify-between gap-3 ${
+        <div role="status" className={`mb-6 px-5 py-3.5 rounded-xl text-sm font-medium flex items-center justify-between gap-3 ${
           message.type === "success"
             ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
             : message.type === "info"
@@ -181,7 +182,7 @@ function PlanTab() {
             : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
         }`}>
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-lg leading-none opacity-60 hover:opacity-100">×</button>
+          <button onClick={() => setMessage(null)} aria-label="Dismiss" className="text-lg leading-none opacity-60 hover:opacity-100">×</button>
         </div>
       )}
 
@@ -234,7 +235,7 @@ function PlanTab() {
                   {plan.price === 0 ? "Free" : `${plan.currency} ${plan.price}`}
                 </span>
                 {plan.price > 0 && (
-                  <span className={`text-sm ml-1 ${isPremiumPlan ? "text-emerald-100" : "text-gray-500 dark:text-gray-400"}`}>
+                  <span className={`text-sm ml-1 ${isPremiumPlan ? "text-emerald-50" : "text-gray-500 dark:text-gray-400"}`}>
                     / {plan.interval}
                   </span>
                 )}
@@ -269,7 +270,7 @@ function PlanTab() {
                   }
                 </button>
               ) : (
-                <div className="w-full py-3 rounded-xl text-center text-sm font-semibold bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+                <div className="w-full py-3 rounded-xl text-center text-sm font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
                   {isCurrent ? "Active plan" : "Included with Premium"}
                 </div>
               )}
@@ -278,7 +279,7 @@ function PlanTab() {
         })}
       </div>
 
-      <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-6">
+      <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-6">
         Payments are handled securely by Paystack. Pay with card or Mobile Money. Each payment adds 30 days of Premium and does not renew automatically.
       </p>
     </div>
@@ -375,13 +376,13 @@ function ProfileForm({ userId }: { userId: string | null }) {
   return (
     <div className="space-y-6">
       {message && (
-        <div className={`px-5 py-3.5 rounded-xl text-sm font-medium flex items-center justify-between ${
+        <div role="status" className={`px-5 py-3.5 rounded-xl text-sm font-medium flex items-center justify-between ${
           message.type === "success"
             ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
             : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
         }`}>
           <span>{message.text}</span>
-          <button onClick={() => setMessage(null)} className="text-lg leading-none opacity-60 hover:opacity-100">×</button>
+          <button onClick={() => setMessage(null)} aria-label="Dismiss" className="text-lg leading-none opacity-60 hover:opacity-100">×</button>
         </div>
       )}
 
@@ -389,30 +390,30 @@ function ProfileForm({ userId }: { userId: string | null }) {
       <Section title="Basic Info">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="sm:col-span-2">
-            <Label>Date of Birth</Label>
-            <input type="date" value={data.date_of_birth} onChange={e => set("date_of_birth", e.target.value)}
+            <Label htmlFor="health-1">Date of Birth</Label>
+            <input id="health-1" type="date" value={data.date_of_birth} onChange={e => set("date_of_birth", e.target.value)}
               max={new Date().toISOString().split("T")[0]}
               className={inputCls} />
           </div>
           <div className="sm:col-span-2">
             <Label>Gender</Label>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Gender" className="flex flex-wrap gap-2">
               {[{ v: "male", l: "Male" }, { v: "female", l: "Female" }, { v: "non_binary", l: "Non-binary" }, { v: "prefer_not_to_say", l: "Prefer not to say" }].map(o => (
                 <Chip key={o.v} selected={data.gender === o.v} onClick={() => set("gender", o.v)}>{o.l}</Chip>
               ))}
             </div>
           </div>
           <div>
-            <Label>Height (cm)</Label>
-            <input type="number" value={data.height_cm} onChange={e => set("height_cm", e.target.value)} placeholder="e.g. 170" className={inputCls} />
+            <Label htmlFor="health-2">Height (cm)</Label>
+            <input id="health-2" type="number" value={data.height_cm} onChange={e => set("height_cm", e.target.value)} placeholder="e.g. 170" className={inputCls} />
           </div>
           <div>
-            <Label>Weight (kg)</Label>
-            <input type="number" value={data.weight_kg} onChange={e => set("weight_kg", e.target.value)} placeholder="e.g. 70" className={inputCls} />
+            <Label htmlFor="health-3">Weight (kg)</Label>
+            <input id="health-3" type="number" value={data.weight_kg} onChange={e => set("weight_kg", e.target.value)} placeholder="e.g. 70" className={inputCls} />
           </div>
           <div className="sm:col-span-2">
             <Label>Blood Type</Label>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Blood Type" className="flex flex-wrap gap-2">
               {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "unknown"].map(bt => (
                 <Chip key={bt} selected={data.blood_type === bt} onClick={() => set("blood_type", bt)} small>{bt === "unknown" ? "Unknown" : bt}</Chip>
               ))}
@@ -426,34 +427,34 @@ function ProfileForm({ userId }: { userId: string | null }) {
         <div className="space-y-6">
           <div>
             <Label>Existing Conditions</Label>
-            <div className="flex flex-wrap gap-2 mb-3">
+            <div role="group" aria-label="Existing Conditions" className="flex flex-wrap gap-2 mb-3">
               {CONDITIONS.map(c => <Chip key={c} selected={data.existing_conditions.includes(c)} onClick={() => toggleChip("existing_conditions", c)}>{c}</Chip>)}
             </div>
             <div className="flex gap-2">
               <input type="text" value={customCondition} onChange={e => setCustomCondition(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addItem("existing_conditions", customCondition); setCustomCondition(""); } }}
-                placeholder="Add other condition..." className={inputCls} />
+                aria-label="Add other condition" placeholder="Add other condition..." className={inputCls} />
               <button onClick={() => { addItem("existing_conditions", customCondition); setCustomCondition(""); }} className={addBtnCls}>Add</button>
             </div>
             <TagList items={data.existing_conditions.filter(c => !CONDITIONS.includes(c))} onRemove={i => removeItem("existing_conditions", i)} />
           </div>
           <div>
             <Label>Known Allergies</Label>
-            <div className="flex flex-wrap gap-2 mb-3">
+            <div role="group" aria-label="Known Allergies" className="flex flex-wrap gap-2 mb-3">
               {COMMON_ALLERGIES.map(a => <Chip key={a} selected={data.allergies.includes(a)} onClick={() => toggleChip("allergies", a)}>{a}</Chip>)}
             </div>
             <div className="flex gap-2">
               <input type="text" value={customAllergy} onChange={e => setCustomAllergy(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addItem("allergies", customAllergy); setCustomAllergy(""); } }}
-                placeholder="Add other allergy..." className={inputCls} />
+                aria-label="Add other allergy" placeholder="Add other allergy..." className={inputCls} />
               <button onClick={() => { addItem("allergies", customAllergy); setCustomAllergy(""); }} className={addBtnCls}>Add</button>
             </div>
             <TagList items={data.allergies.filter(a => !COMMON_ALLERGIES.includes(a))} onRemove={i => removeItem("allergies", i)} />
           </div>
           <div>
-            <Label>Current Medications</Label>
+            <Label htmlFor="health-4">Current Medications</Label>
             <div className="flex gap-2">
-              <input type="text" value={customMed} onChange={e => setCustomMed(e.target.value)}
+              <input id="health-4" type="text" value={customMed} onChange={e => setCustomMed(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addItem("current_medications", customMed); setCustomMed(""); } }}
                 placeholder="e.g. Metformin 500mg..." className={inputCls} />
               <button onClick={() => { addItem("current_medications", customMed); setCustomMed(""); }} className={addBtnCls}>Add</button>
@@ -468,7 +469,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
         <div className="space-y-6">
           <div>
             <Label>Smoking Status</Label>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Smoking Status" className="flex flex-wrap gap-2">
               {[{ v: "never", l: "Never" }, { v: "former", l: "Former smoker" }, { v: "occasional", l: "Occasional" }, { v: "daily", l: "Daily" }].map(o => (
                 <Chip key={o.v} selected={data.smoking_status === o.v} onClick={() => set("smoking_status", o.v)}>{o.l}</Chip>
               ))}
@@ -476,7 +477,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
           </div>
           <div>
             <Label>Alcohol Consumption</Label>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Alcohol Consumption" className="flex flex-wrap gap-2">
               {[{ v: "never", l: "Never" }, { v: "rarely", l: "Rarely" }, { v: "moderate", l: "Moderate" }, { v: "frequent", l: "Frequent" }].map(o => (
                 <Chip key={o.v} selected={data.alcohol_consumption === o.v} onClick={() => set("alcohol_consumption", o.v)}>{o.l}</Chip>
               ))}
@@ -484,7 +485,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
           </div>
           <div>
             <Label>Physical Activity</Label>
-            <div className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Physical Activity" className="flex flex-wrap gap-2">
               {[{ v: "sedentary", l: "Sedentary" }, { v: "light", l: "Light" }, { v: "moderate", l: "Moderate" }, { v: "active", l: "Active" }, { v: "very_active", l: "Very Active" }].map(o => (
                 <Chip key={o.v} selected={data.exercise_frequency === o.v} onClick={() => set("exercise_frequency", o.v)}>{o.l}</Chip>
               ))}
@@ -577,21 +578,22 @@ const addBtnCls = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white ro
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
-      <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">{title}</h3>
+      <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">{title}</h2>
       {children}
     </div>
   );
 }
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{children}</p>;
+function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
+  const Tag = htmlFor ? "label" : "p";
+  return <Tag htmlFor={htmlFor} className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">{children}</Tag>;
 }
 
 function Chip({ children, selected, onClick, small }: {
   children: React.ReactNode; selected: boolean; onClick: () => void; small?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} aria-pressed={selected}
       className={`${small ? "px-3 py-1 text-xs" : "px-3 py-1.5 text-xs"} rounded-full border font-semibold transition-all ${
         selected
           ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300"
@@ -615,7 +617,7 @@ function TagList({ items, onRemove, color = "emerald" }: {
       {items.map(item => (
         <span key={item} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${cls}`}>
           {item}
-          <button onClick={() => onRemove(item)} className="opacity-60 hover:opacity-100">
+          <button onClick={() => onRemove(item)} aria-label={`Remove ${item}`} className="opacity-60 hover:opacity-100">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>

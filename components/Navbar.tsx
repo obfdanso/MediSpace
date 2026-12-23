@@ -41,8 +41,21 @@ const Navbar = () => {
         setDropdownOpen(false)
       }
     }
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setDropdownOpen(false)
+      setShowLogoutConfirm(false)
+      setShowChangePassword(false)
+      setPasswordError('')
+      setNewPassword('')
+      setConfirmPassword('')
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [])
 
   const scrollToSection = (sectionId: string) => {
@@ -206,7 +219,8 @@ const Navbar = () => {
                   <button
                     onClick={() => setDropdownOpen(o => !o)}
                     className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center hover:bg-emerald-700 transition shadow-sm text-xs font-bold"
-                    aria-label="User menu"
+                    aria-label={`${initials} User menu`}
+                    aria-expanded={dropdownOpen}
                   >
                     {initials || <User className="w-4 h-4" />}
                   </button>
@@ -222,14 +236,14 @@ const Navbar = () => {
                         onClick={() => { setDropdownOpen(false); navigate('/onboarding') }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
                       >
-                        <ClipboardList className="w-4 h-4 text-gray-400" />
+                        <ClipboardList className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                         Health Profile
                       </button>
                       <button
                         onClick={() => { setDropdownOpen(false); setShowChangePassword(true) }}
                         className="w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
                       >
-                        <KeyRound className="w-4 h-4 text-gray-400" />
+                        <KeyRound className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                         Change Password
                       </button>
                       <div className="h-px bg-gray-100 dark:bg-gray-800" />
@@ -275,7 +289,7 @@ const Navbar = () => {
 
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="Log out" className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowLogoutConfirm(false)} />
           <div className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-6">
             <div className="flex flex-col items-center text-center gap-3 mb-6">
@@ -288,6 +302,7 @@ const Navbar = () => {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowLogoutConfirm(false)}
+                autoFocus
                 className="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
               >
                 Cancel
@@ -305,14 +320,15 @@ const Navbar = () => {
 
       {/* Change Password Modal */}
       {showChangePassword && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="Change password" className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => { setShowChangePassword(false); setPasswordError(''); setNewPassword(''); setConfirmPassword('') }} />
           <div className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-6">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-gray-900 dark:text-white">Change Password</h2>
               <button
                 onClick={() => { setShowChangePassword(false); setPasswordError(''); setNewPassword(''); setConfirmPassword('') }}
-                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                aria-label="Close"
+                className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -330,25 +346,28 @@ const Navbar = () => {
             ) : (
               <form onSubmit={handleChangePassword} className="space-y-4">
                 {passwordError && (
-                  <p className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 rounded-lg">
+                  <p role="alert" className="text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-3 py-2 rounded-lg">
                     {passwordError}
                   </p>
                 )}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">New Password</label>
-                  <input
+                  <label htmlFor="password-1" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">New Password</label>
+                  <input id="password-1"
                     type="password"
                     value={newPassword}
+                    autoFocus
+                    autoComplete="new-password"
                     onChange={e => setNewPassword(e.target.value)}
                     placeholder={PASSWORD_HINT}
                     className="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm New Password</label>
-                  <input
+                  <label htmlFor="password-2" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm New Password</label>
+                  <input id="password-2"
                     type="password"
                     value={confirmPassword}
+                    autoComplete="new-password"
                     onChange={e => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
                     className="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"

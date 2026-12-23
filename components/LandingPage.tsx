@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import {
   AlertTriangle,
@@ -32,7 +32,9 @@ const fadeIn: Variants = {
 export default function LandingPage() {
   const { isLoggedIn } = useAuth()
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
+      <main>
 
       {/* Hero Section */}
       <section id="home" className="max-w-6xl mx-auto px-6 pt-28 md:pt-40 pb-16 md:pb-24 scroll-mt-20">
@@ -63,7 +65,7 @@ export default function LandingPage() {
             className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6"
           >
             {!isLoggedIn && (
-              <Link to="/auth" className="inline-block bg-emerald-600 text-white dark:text-gray-900 px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
+              <Link to="/auth" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
                 Get Started
               </Link>
             )}
@@ -73,7 +75,7 @@ export default function LandingPage() {
             initial="hidden"
             animate="visible"
             custom={3}
-            className="text-sm text-gray-500 dark:text-gray-500"
+            className="text-sm text-gray-600 dark:text-gray-400"
           >
             Private, secure and available 24/7
           </motion.p>
@@ -150,7 +152,7 @@ export default function LandingPage() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="text-center text-sm text-gray-500 dark:text-gray-400 -mt-6 mb-12 max-w-3xl mx-auto"
+          className="text-center text-sm text-gray-600 dark:text-gray-400 -mt-6 mb-12 max-w-3xl mx-auto"
         >
           This platform provides general medical information and does not replace professional medical advice.
         </motion.p>
@@ -163,7 +165,7 @@ export default function LandingPage() {
           className="text-center"
         >
           {!isLoggedIn && (
-            <Link to="/auth" className="inline-block bg-emerald-600 text-white dark:text-gray-900 px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
+            <Link to="/auth" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
               Try All Features
             </Link>
           )}
@@ -322,7 +324,7 @@ export default function LandingPage() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="mt-12 text-center text-sm text-gray-500 dark:text-gray-400 max-w-3xl mx-auto"
+          className="mt-12 text-center text-sm text-gray-600 dark:text-gray-400 max-w-3xl mx-auto"
         >
           Disclaimer: This platform provides general medical guidance and does not replace professional healthcare advice.
         </motion.div>
@@ -343,17 +345,20 @@ export default function LandingPage() {
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
             Ask your first question now, no account needed.
           </p>
-          <Link to="/chat" className="inline-block bg-emerald-600 text-white dark:text-gray-900 px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
+          <Link to="/chat" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
             Try AI Chat
           </Link>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mt-6">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-6">
             Private, secure and available 24/7
           </p>
         </div>
       </motion.section>
+      </main>
+
 
       {/* Footer */}
       <Footer />
     </div>
+    </MotionConfig>
   )
 }

@@ -49,17 +49,17 @@ export default function ResetPasswordPage() {
     body = (
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+          <div role="alert" className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
             {error}
           </div>
         )}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">New password</label>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder={PASSWORD_HINT} className={input} />
+          <label htmlFor="reset-1" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">New password</label>
+          <input id="reset-1" type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder={PASSWORD_HINT} className={input} />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm new password</label>
-          <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Re-enter your new password" className={input} />
+          <label htmlFor="reset-2" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm new password</label>
+          <input id="reset-2" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Re-enter your new password" className={input} />
         </div>
         <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold transition">
           {saving ? 'Saving...' : 'Set new password'}
@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-6">
+    <div role="main" className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 px-6">
       <div className="w-full max-w-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6 text-center">Choose a new password</h1>
         {body}

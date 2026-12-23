@@ -10,7 +10,7 @@ export default function AboutPage() {
         <AuroraShaders />
       </div>
       <Navbar />
-      <div className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+      <div role="main" className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
             About MediSpace
@@ -29,13 +29,13 @@ export default function AboutPage() {
             <p>
               MediSpace does not replace doctors, nurses or pharmacists. It gives general
               information, not a diagnosis. Read our{" "}
-              <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 hover:underline">medical disclaimer</Link>{" "}
+              <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 underline">medical disclaimer</Link>{" "}
               and how we handle your data on the{" "}
-              <Link to="/safety" className="text-emerald-600 dark:text-emerald-400 hover:underline">safety and privacy</Link> page.
+              <Link to="/safety" className="text-emerald-600 dark:text-emerald-400 underline">safety and privacy</Link> page.
             </p>
             <p>
               Questions, feedback or partnership ideas? Email{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-emerald-600 dark:text-emerald-400 hover:underline">{SUPPORT_EMAIL}</a>.
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-emerald-600 dark:text-emerald-400 underline">{SUPPORT_EMAIL}</a>.
             </p>
           </div>
         </div>

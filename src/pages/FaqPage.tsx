@@ -8,7 +8,7 @@ export default function FaqPage() {
         <AuroraShaders />
       </div>
       <Navbar />
-      <div className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+      <div role="main" className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-12 text-center">
             Frequently Asked Questions
@@ -32,9 +32,9 @@ export default function FaqPage() {
                 key={i}
                 className="bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm rounded-xl p-6 border border-gray-200 dark:border-gray-800"
               >
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                   {faq.q}
-                </h3>
+                </h2>
                 <p className="text-gray-600 dark:text-gray-300">{faq.a}</p>
               </div>
             ))}

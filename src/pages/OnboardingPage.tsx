@@ -182,7 +182,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+    <div role="main" className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
 
       {/* Header */}
       <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-4 flex items-center justify-between">
@@ -228,7 +228,7 @@ export default function OnboardingPage() {
                   {i < step ? <Check className="w-3.5 h-3.5" /> : i + 1}
                 </div>
                 <span className={`hidden sm:block text-xs font-medium ${
-                  i <= step ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500'
+                  i <= step ? 'text-emerald-700 dark:text-emerald-400' : 'text-gray-500 dark:text-gray-400'
                 }`}>{label}</span>
                 {i < STEPS.length - 1 && (
                   <div className={`hidden sm:block w-8 lg:w-16 h-px mx-2 ${
@@ -259,10 +259,10 @@ export default function OnboardingPage() {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label htmlFor="health-1" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
                     Date of Birth <span className="text-red-500">*</span>
                   </label>
-                  <input
+                  <input id="health-1"
                     type="date"
                     value={data.date_of_birth}
                     onChange={e => set('date_of_birth', e.target.value)}
@@ -272,10 +272,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Gender <span className="text-red-500">*</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  </p>
+                  <div role="group" aria-label="Gender" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { value: 'male', label: 'Male' },
                       { value: 'female', label: 'Female' },
@@ -294,10 +294,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Height (cm) <span className="text-gray-400 font-normal">optional</span>
+                  <label htmlFor="health-2" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Height (cm) <span className="text-gray-500 dark:text-gray-400 font-normal">optional</span>
                   </label>
-                  <input
+                  <input id="health-2"
                     type="number"
                     value={data.height_cm}
                     onChange={e => set('height_cm', e.target.value)}
@@ -308,10 +308,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-                    Weight (kg) <span className="text-gray-400 font-normal">optional</span>
+                  <label htmlFor="health-3" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                    Weight (kg) <span className="text-gray-500 dark:text-gray-400 font-normal">optional</span>
                   </label>
-                  <input
+                  <input id="health-3"
                     type="number"
                     value={data.weight_kg}
                     onChange={e => set('weight_kg', e.target.value)}
@@ -322,10 +322,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                    Blood Type <span className="text-gray-400 font-normal">optional</span>
-                  </label>
-                  <div className="flex flex-wrap gap-2">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Blood Type <span className="text-gray-500 dark:text-gray-400 font-normal">optional</span>
+                  </p>
+                  <div role="group" aria-label="Blood Type" className="flex flex-wrap gap-2">
                     {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown'].map(bt => (
                       <OptionButton
                         key={bt}
@@ -350,10 +350,10 @@ export default function OnboardingPage() {
             >
               <div className="space-y-7">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                     Existing Medical Conditions
-                  </label>
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  </p>
+                  <div role="group" aria-label="Existing Medical Conditions" className="flex flex-wrap gap-2 mb-3">
                     {CONDITIONS.map(c => (
                       <ToggleChip
                         key={c}
@@ -370,7 +370,7 @@ export default function OnboardingPage() {
                       value={customCondition}
                       onChange={e => setCustomCondition(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomItem('existing_conditions', customCondition); setCustomCondition('') } }}
-                      placeholder="Add other condition..."
+                      aria-label="Add other condition" placeholder="Add other condition..."
                       className="flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
                     />
                     <button
@@ -386,7 +386,7 @@ export default function OnboardingPage() {
                       {data.existing_conditions.filter(c => !CONDITIONS.includes(c)).map(c => (
                         <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-medium">
                           {c}
-                          <button onClick={() => removeItem('existing_conditions', c)} className="hover:text-emerald-900 dark:hover:text-emerald-100">
+                          <button onClick={() => removeItem('existing_conditions', c)} aria-label={`Remove ${c}`} className="hover:text-emerald-900 dark:hover:text-emerald-100">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -398,10 +398,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
                     Known Allergies
-                  </label>
-                  <div className="flex flex-wrap gap-2 mb-3">
+                  </p>
+                  <div role="group" aria-label="Known Allergies" className="flex flex-wrap gap-2 mb-3">
                     {COMMON_ALLERGIES.map(a => (
                       <ToggleChip
                         key={a}
@@ -418,7 +418,7 @@ export default function OnboardingPage() {
                       value={customAllergy}
                       onChange={e => setCustomAllergy(e.target.value)}
                       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCustomItem('allergies', customAllergy); setCustomAllergy('') } }}
-                      placeholder="Add other allergy..."
+                      aria-label="Add other allergy" placeholder="Add other allergy..."
                       className="flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
                     />
                     <button
@@ -434,7 +434,7 @@ export default function OnboardingPage() {
                       {data.allergies.filter(a => !COMMON_ALLERGIES.includes(a)).map(a => (
                         <span key={a} className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-medium">
                           {a}
-                          <button onClick={() => removeItem('allergies', a)} className="hover:text-emerald-900 dark:hover:text-emerald-100">
+                          <button onClick={() => removeItem('allergies', a)} aria-label={`Remove ${a}`} className="hover:text-emerald-900 dark:hover:text-emerald-100">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -446,11 +446,11 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <label htmlFor="health-4" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Current Medications
                   </label>
                   <div className="flex gap-2 mb-2">
-                    <input
+                    <input id="health-4"
                       type="text"
                       value={customMed}
                       onChange={e => setCustomMed(e.target.value)}
@@ -471,7 +471,7 @@ export default function OnboardingPage() {
                       {data.current_medications.map(m => (
                         <span key={m} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 rounded-full text-xs font-medium">
                           {m}
-                          <button onClick={() => removeItem('current_medications', m)} className="hover:text-blue-900 dark:hover:text-blue-100">
+                          <button onClick={() => removeItem('current_medications', m)} aria-label={`Remove ${m}`} className="hover:text-blue-900 dark:hover:text-blue-100">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                             </svg>
@@ -493,10 +493,10 @@ export default function OnboardingPage() {
             >
               <div className="space-y-7">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Smoking Status <span className="text-red-500">*</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  </p>
+                  <div role="group" aria-label="Smoking Status" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { value: 'never', label: 'Never' },
                       { value: 'former', label: 'Former smoker' },
@@ -515,10 +515,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Alcohol Consumption <span className="text-red-500">*</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  </p>
+                  <div role="group" aria-label="Alcohol Consumption" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { value: 'never', label: 'Never' },
                       { value: 'rarely', label: 'Rarely' },
@@ -537,10 +537,10 @@ export default function OnboardingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  <p className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Physical Activity Level <span className="text-red-500">*</span>
-                  </label>
-                  <div className="space-y-2">
+                  </p>
+                  <div role="group" aria-label="Physical Activity Level" className="space-y-2">
                     {[
                       { value: 'sedentary', label: 'Sedentary', desc: 'Little to no exercise' },
                       { value: 'light', label: 'Light', desc: 'Light exercise 1-3 days/week' },
@@ -552,6 +552,7 @@ export default function OnboardingPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => set('exercise_frequency', opt.value)}
+                        aria-pressed={data.exercise_frequency === opt.value}
                         className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-all ${
                           data.exercise_frequency === opt.value
                             ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
@@ -598,6 +599,7 @@ export default function OnboardingPage() {
                     key={opt.value}
                     type="button"
                     onClick={() => set('primary_health_goal', opt.value)}
+                    aria-pressed={data.primary_health_goal === opt.value}
                     className={`w-full flex items-center justify-between px-5 py-4 rounded-xl border text-left transition-all ${
                       data.primary_health_goal === opt.value
                         ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20'
@@ -623,7 +625,7 @@ export default function OnboardingPage() {
 
           {/* Error */}
           {error && (
-            <div className="mt-4 flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
+            <div role="alert" className="mt-4 flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -693,7 +695,7 @@ export default function OnboardingPage() {
 function StepCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-7">
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{title}</h2>
+      <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-1">{title}</h1>
       <p className="text-sm text-gray-500 dark:text-gray-400 mb-7">{subtitle}</p>
       {children}
     </div>
@@ -710,6 +712,7 @@ function OptionButton({ children, selected, onClick, small }: {
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={selected}
       className={`${small ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm'} rounded-xl border font-semibold transition-all ${
         selected
           ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
@@ -730,6 +733,7 @@ function ToggleChip({ children, selected, onClick }: {
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={selected}
       className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
         selected
           ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'

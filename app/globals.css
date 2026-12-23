@@ -2,6 +2,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  /* Slightly darker than Tailwind's, so white text on it is readable (WCAG AA) */
+  --color-emerald-600: oklch(0.53 0.128 163.2);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

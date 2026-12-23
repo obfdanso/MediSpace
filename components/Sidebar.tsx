@@ -148,7 +148,7 @@ export default function ChatSidebar({
   const initials = displayName.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()
   const isPro = isPremium(profile)
 
-  const iconBtn = 'p-2 rounded-lg text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100 transition flex-shrink-0'
+  const iconBtn = 'p-2 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100 transition flex-shrink-0'
   const menuItem = 'w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-700/60 transition text-left'
 
   return (
@@ -210,11 +210,12 @@ export default function ChatSidebar({
         {isOpen && isLoggedIn && (
           <div className="px-2 mt-2">
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-600 dark:text-stone-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
+                aria-label="Search chats"
                 placeholder="Search chats"
                 className="w-full pl-8 pr-3 py-1.5 text-sm bg-transparent rounded-lg text-stone-900 dark:text-stone-100 placeholder-stone-400 hover:bg-stone-200/50 dark:hover:bg-stone-900 focus:bg-white dark:focus:bg-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-300 dark:focus:ring-stone-700 transition"
               />
@@ -226,8 +227,8 @@ export default function ChatSidebar({
         <nav className="flex-1 overflow-y-auto px-2 py-3">
           {!isOpen ? null : !isLoggedIn ? (
             <div className="mx-1 mt-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/60 p-4 text-center">
-              <ChatBubbleIcon size={24} className="mx-auto mb-2 text-stone-400" />
-              <p className="text-xs text-stone-500 dark:text-stone-400 mb-3 leading-relaxed">
+              <ChatBubbleIcon size={24} className="mx-auto mb-2 text-stone-600 dark:text-stone-400" />
+              <p className="text-xs text-stone-600 dark:text-stone-400 mb-3 leading-relaxed">
                 Sign in to save and revisit your chats
               </p>
               <button
@@ -238,13 +239,13 @@ export default function ChatSidebar({
               </button>
             </div>
           ) : grouped.length === 0 ? (
-            <p className="px-3 py-2 text-xs text-stone-400 dark:text-stone-500">
+            <p className="px-3 py-2 text-xs text-stone-600 dark:text-stone-400">
               {loadFailed ? "Couldn't load your chats. Reload the page to try again." : searchQuery ? 'No chats match your search' : 'No chats yet'}
             </p>
           ) : (
             grouped.map(group => (
               <div key={group.label} className="mb-4">
-                <p className="px-3 pb-1 text-xs font-medium text-stone-400 dark:text-stone-500">{group.label}</p>
+                <p className="px-3 pb-1 text-xs font-medium text-stone-600 dark:text-stone-400">{group.label}</p>
                 {group.items.map(conv => {
                   const active = activeConversationId === conv.id
                   return (
@@ -258,11 +259,12 @@ export default function ChatSidebar({
                           : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/50 dark:hover:bg-stone-900 hover:text-stone-900 dark:hover:text-stone-100'
                       }`}
                     >
-                      <span className="flex-1 truncate">{conv.title}</span>
+                      <button aria-current={active} className="flex-1 truncate text-left cursor-pointer">{conv.title}</button>
                       <button
                         onClick={e => handleDelete(conv.id, e)}
                         title="Delete chat"
-                        className="ml-1 p-1 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition flex-shrink-0"
+                        aria-label={`Delete chat: ${conv.title}`}
+                        className="ml-1 p-1 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition flex-shrink-0"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -279,7 +281,7 @@ export default function ChatSidebar({
           {menuOpen && (
             <div className={`absolute bottom-full mb-2 z-50 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 p-1.5 shadow-xl ${isOpen ? 'left-2 right-2' : 'left-2 w-56'}`}>
               {isLoggedIn && user?.email && (
-                <p className="px-3 py-2 text-xs text-stone-500 dark:text-stone-400 truncate">{user.email}</p>
+                <p className="px-3 py-2 text-xs text-stone-600 dark:text-stone-400 truncate">{user.email}</p>
               )}
               <button onClick={toggleTheme} className={menuItem}>
                 {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
@@ -321,6 +323,7 @@ export default function ChatSidebar({
           <button
             onClick={() => setMenuOpen(o => !o)}
             title="Account and settings"
+            aria-expanded={menuOpen}
             className={`w-full flex items-center gap-2.5 rounded-lg p-1.5 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition ${isOpen ? '' : 'justify-center'} ${menuOpen ? 'bg-stone-200/70 dark:bg-stone-800' : ''}`}
           >
             <span className="h-8 w-8 flex items-center justify-center rounded-full bg-stone-800 dark:bg-stone-200 text-white dark:text-stone-900 text-xs font-semibold flex-shrink-0">
@@ -330,11 +333,11 @@ export default function ChatSidebar({
               <>
                 <span className="flex-1 min-w-0 text-left">
                   <span className="block text-sm font-medium text-stone-900 dark:text-stone-100 truncate">{displayName}</span>
-                  <span className="block text-xs text-stone-500 dark:text-stone-400">
+                  <span className="block text-xs text-stone-600 dark:text-stone-400">
                     {!isLoggedIn ? 'Not signed in' : isPro ? 'Pro plan' : 'Free plan'}
                   </span>
                 </span>
-                <ChevronsUpDown size={15} className="text-stone-400 flex-shrink-0" />
+                <ChevronsUpDown size={15} className="text-stone-500 dark:text-stone-400 flex-shrink-0" />
               </>
             )}
           </button>
