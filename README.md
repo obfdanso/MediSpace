@@ -23,6 +23,8 @@ vercel env pull .env.local
 vercel dev
 ```
 
+`vercel env pull` only brings the two `VITE_` settings. The server ones are Production secrets, so add them to `.env.local` by hand (and again after each pull, which replaces the file).
+
 Settings (`.env.local`, never committed):
 
 | Name | Needed for |
