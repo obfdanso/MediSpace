@@ -196,7 +196,9 @@ export async function POST(req: Request): Promise<Response> {
           }
         }
 
-        if (db && conversationId && reply) {
+        if (!reply) throw new Error('The model sent an empty reply')
+
+        if (db && conversationId) {
           await Promise.all([
             db.from('messages').insert({ conversation_id: conversationId, role: 'assistant', content: reply }),
             db.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', conversationId),
@@ -214,7 +216,7 @@ export async function POST(req: Request): Promise<Response> {
         // A new chat gets a short AI-written title. It's written after "done"
         // so the reply unlocks at once; the stream stays open until it's saved
         // so the sidebar shows it when it refreshes at the end
-        if (db && conversationId && reply && isNewConversation) {
+        if (db && conversationId && isNewConversation) {
           try {
             const title = await writeTitle(apiKey, message, reply, fallbackModel ?? env('GROQ_MODEL') ?? DEFAULT_MODEL)
             if (title) await db.from('conversations').update({ title }).eq('id', conversationId)
@@ -226,9 +228,11 @@ export async function POST(req: Request): Promise<Response> {
       } catch (err) {
         console.error('[chat] stream error', err)
         // Nothing usable came back: give the message back and drop the
-        // unanswered question so the chat history stays in pairs
+        // unanswered question so the chat history stays in pairs, or the whole
+        // chat if this was its first question
         await refundMessage(caller).catch(() => {})
-        if (db && userMessageId) await db.from('messages').delete().eq('id', userMessageId)
+        if (db && conversationId && isNewConversation) await db.from('conversations').delete().eq('id', conversationId)
+        else if (db && userMessageId) await db.from('messages').delete().eq('id', userMessageId)
         send({ type: 'error', message: 'The reply was interrupted. Please try again.' })
       } finally {
         if (!clientGone) {
