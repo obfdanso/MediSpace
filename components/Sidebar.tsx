@@ -65,6 +65,7 @@ export default function ChatSidebar({
     } catch { return true }
   })
   const [conversations, setConversations] = useState<Conversation[]>([])
+  const [loadFailed, setLoadFailed] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -111,14 +112,22 @@ export default function ChatSidebar({
 
   const loadConversations = async () => {
     if (!user) return
-    const convs = await getConversations(user.id)
-    setConversations(convs)
+    try {
+      setConversations(await getConversations(user.id))
+      setLoadFailed(false)
+    } catch {
+      setLoadFailed(true)
+    }
   }
 
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!confirm('Delete this chat?')) return
-    await deleteConversation(id)
+    const { error } = await deleteConversation(id)
+    if (error) {
+      alert("Couldn't delete this chat. Please try again.")
+      return
+    }
     await loadConversations()
     if (activeConversationId === id) onNewChat()
   }
@@ -230,7 +239,7 @@ export default function ChatSidebar({
             </div>
           ) : grouped.length === 0 ? (
             <p className="px-3 py-2 text-xs text-stone-400 dark:text-stone-500">
-              {searchQuery ? 'No chats match your search' : 'No chats yet'}
+              {loadFailed ? "Couldn't load your chats. Reload the page to try again." : searchQuery ? 'No chats match your search' : 'No chats yet'}
             </p>
           ) : (
             grouped.map(group => (

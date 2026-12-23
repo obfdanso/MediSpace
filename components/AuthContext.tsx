@@ -26,8 +26,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   const fetchProfile = async (userId: string) => {
-    const p = await getProfile(userId)
-    setProfile(p)
+    try {
+      setProfile(await getProfile(userId))
+    } catch (err) {
+      // Keep what we have, so a dropped connection doesn't look like a lost plan
+      console.error('Could not load the profile', err)
+    }
   }
 
   useEffect(() => {

@@ -71,9 +71,9 @@ export default function OnboardingPage() {
     primary_health_goal: '',
   })
 
-  // Pre-load existing health profile when in edit mode
+  // Always check for a saved health profile, so finishing can't blank one out
   useEffect(() => {
-    if (!isEditMode || !user) return
+    if (!user) return
     getHealthProfile(user.id).then(hp => {
       setProfileLoaded(true)
       if (!hp) return
@@ -92,7 +92,7 @@ export default function OnboardingPage() {
         primary_health_goal: hp.primary_health_goal ?? '',
       })
     }).catch(() => setError("We couldn't load your health profile. Reload the page to try again."))
-  }, [isEditMode, user?.id])
+  }, [user?.id])
 
   const set = <K extends keyof HealthData>(key: K, value: HealthData[K]) => {
     setData(prev => ({ ...prev, [key]: value }))
@@ -663,7 +663,7 @@ export default function OnboardingPage() {
             ) : (
               <button
                 onClick={handleSubmit}
-                disabled={saving || (isEditMode && !profileLoaded)}
+                disabled={saving || !profileLoaded}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition shadow-md disabled:opacity-60"
               >
                 {saving ? (

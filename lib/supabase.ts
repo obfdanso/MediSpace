@@ -65,13 +65,14 @@ export interface ConversationMessage {
 
 // ─── Profile helpers ──────────────────────────────────────────────────────────
 
+/** Null means no profile yet; throws if it couldn't be loaded. */
 export async function getProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', userId)
-    .single()
-  if (error) return null
+    .maybeSingle()
+  if (error) throw error
   return data
 }
 
@@ -112,7 +113,7 @@ export async function getConversations(userId: string): Promise<Conversation[]> 
     .select('*')
     .eq('user_id', userId)
     .order('updated_at', { ascending: false })
-  if (error) return []
+  if (error) throw error
   return data
 }
 
@@ -130,6 +131,6 @@ export async function getMessages(conversationId: string): Promise<ConversationM
     .select('*')
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: true })
-  if (error) return []
+  if (error) throw error
   return data
 }

@@ -144,8 +144,14 @@ export default function ChatUI({
 
       let cancelled = false;
       const load = async () => {
-        const msgs = await getMessages(conversationId);
+        const msgs = await getMessages(conversationId).catch(() => null);
         if (cancelled) return;
+        if (!msgs) {
+          setMessages([]);
+          setActiveConversationId(conversationId);
+          setErrorBanner("Couldn't load this chat. Reload the page to try again.");
+          return;
+        }
         // Saved replies render straight away instead of being typed out again
         setAnimDone((prev) => {
           const next = new Set(prev);
