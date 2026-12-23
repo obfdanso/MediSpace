@@ -7,7 +7,9 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('Missing Supabase environment variables. Check your .env.local file.')
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// createClient throws on empty values, which would blank the whole site, so
+// without settings only sign-in and saved data fail
+export const supabase = createClient(supabaseUrl || 'https://not-configured.invalid', supabaseAnonKey || 'not-configured')
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
