@@ -39,6 +39,12 @@ Open the local URL printed in your terminal (usually `http://localhost:3000`) wi
 You can start editing pages in `src/pages/`. The app auto-updates as you edit files.
 
 
+## Tests
+
+```bash
+npm test
+```
+
 ## Build and preview
 
 ```bash
