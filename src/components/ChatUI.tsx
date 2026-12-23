@@ -4,6 +4,8 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@/components/AuthContext";
 import { getMessages } from "@/lib/supabase";
 import { sendChatMessage, getUsage } from "@/lib/api";
+import { findEmergency } from "@/lib/emergency";
+import EmergencyNotice from "./EmergencyNotice";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -85,6 +87,7 @@ export default function ChatUI({
   const [usage, setUsage] = useState<{ left: number; limit: number } | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [dismissedEmergencyId, setDismissedEmergencyId] = useState<string | null>(null);
   // Tracks which AI message IDs have finished their typewriter animation
   const [animDone, setAnimDone] = useState<Set<string>>(new Set());
   const markAnimDone = useCallback((id: string) => {
@@ -254,8 +257,9 @@ export default function ChatUI({
       setErrorBanner(error.message ?? "Something went wrong. Please try again.");
       if (error.status === 429) setUsage((u) => ({ left: 0, limit: u?.limit ?? allowance }));
 
-      // Rate limited — redirect to auth for anonymous users
-      if (error.status === 429 && !isLoggedIn) {
+      // Rate limited — redirect to auth for anonymous users, but never away
+      // from the emergency numbers
+      if (error.status === 429 && !isLoggedIn && !findEmergency(userContent)) {
         setTimeout(() => navigate("/auth"), 2000);
       }
     }
@@ -278,10 +282,13 @@ export default function ChatUI({
 
   const isLocked = !isLoggedIn && remainingMessages <= 0;
   const isEmpty = messages.length === 0;
+  const emergencyMsg = messages.findLast((m) => m.role === "user" && findEmergency(m.content));
+  const emergency = emergencyMsg && emergencyMsg.id !== dismissedEmergencyId ? findEmergency(emergencyMsg.content) : null;
 
   const composer = (
     <div className="w-full">
       {/* Notices sit right above the composer instead of as full-width bars */}
+      {emergency && <EmergencyNotice kind={emergency} onDismiss={() => setDismissedEmergencyId(emergencyMsg!.id)} />}
       {errorBanner && (
         <div className="mb-2 flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
@@ -353,7 +360,8 @@ export default function ChatUI({
       </div>
 
       <p className="mt-2 text-center text-[11px] text-stone-400 dark:text-stone-500">
-        MediSpace can make mistakes and is not a substitute for professional medical advice.
+        MediSpace can make mistakes and is not a substitute for professional medical advice. In an emergency, call{" "}
+        <a href="tel:112" className="font-semibold text-red-700 dark:text-red-400 hover:underline">112</a>.
         {!isLoggedIn && (
           <>
             {" "}
