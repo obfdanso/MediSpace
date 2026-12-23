@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', GROQ_API_KEY: 'x' })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-let vite, chat, prompt, usageApi, calls, groq, usage, dbDown
+let vite, chat, prompt, usageApi, contact, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
@@ -25,6 +25,7 @@ before(async () => {
   }
   chat = await vite.ssrLoadModule('/api/chat.ts')
   usageApi = await vite.ssrLoadModule('/api/usage.ts')
+  contact = await vite.ssrLoadModule('/api/contact.ts')
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
@@ -75,6 +76,21 @@ test('the usage check reports a database that is down', async () => {
   assert.equal((await get()).status, 200)
   dbDown = true
   assert.equal((await get()).status, 503)
+})
+
+test('the contact form saves real messages and stops spam', async () => {
+  const send = async form => (await contact.POST(new Request('https://site.test/api/contact', { method: 'POST', body: JSON.stringify(form) }))).status
+  const good = { name: 'Ama', email: 'ama@example.com', message: 'Hello', trap: '' }
+  assert.equal(await send(good), 200)
+  assert.ok(calls.includes('POST contact_messages'))
+  calls = []
+  assert.equal(await send({ ...good, trap: 'http://spam' }), 400)
+  assert.equal(await send({ ...good, email: 'nope' }), 400)
+  assert.equal(await send({ ...good, message: '   ' }), 400)
+  assert.equal(await send(null), 400)
+  usage = null
+  assert.equal(await send(good), 429)
+  assert.ok(!calls.includes('POST contact_messages'))
 })
 
 test('age counts completed years, so a baby born last month is 0', t => {

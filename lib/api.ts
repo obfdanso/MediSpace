@@ -137,6 +137,24 @@ export async function getUsage(): Promise<Usage | null> {
   }
 }
 
+// ─── Contact ──────────────────────────────────────────────────────────────────
+
+/** Sends the contact form. Resolves to an error message, or null when it was sent. */
+export async function sendContactMessage(form: { name: string; email: string; message: string; trap: string }): Promise<string | null> {
+  const fallback = "We couldn't send your message. Please try again later."
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form),
+    })
+    if (res.ok) return null
+    return (await res.json()).error ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
 // ─── Billing ──────────────────────────────────────────────────────────────────
 
 export interface Plan {

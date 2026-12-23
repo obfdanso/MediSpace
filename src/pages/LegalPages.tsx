@@ -4,11 +4,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
-const UPDATED = "20 November 2026";
+const UPDATED = "23 December 2026";
 
 function Email() {
   return (
-    <a href={`mailto:${SUPPORT_EMAIL}`} className="text-emerald-600 dark:text-emerald-400 hover:underline">
+    <a href={`mailto:${SUPPORT_EMAIL}`} className="text-emerald-600 dark:text-emerald-400 underline">
       {SUPPORT_EMAIL}
     </a>
   );
@@ -43,7 +43,7 @@ export function TermsPage() {
         {SITE_NAME} gives general information only. It does not diagnose, treat or prescribe, and it can be wrong.
         Always speak to a qualified health professional about your health, and never ignore or delay medical advice
         because of something {SITE_NAME} said. In an emergency, call 112 or go to the nearest hospital.
-        See our <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 hover:underline">medical disclaimer</Link>.
+        See our <Link to="/disclaimer" className="text-emerald-600 dark:text-emerald-400 underline">medical disclaimer</Link>.
       </p>
 
       <h2>Your account</h2>
@@ -67,7 +67,7 @@ export function TermsPage() {
         The free plan has a daily message limit. Premium is a 30-day pass paid once through Paystack, by card or
         Mobile Money. It does not renew on its own, so you are never charged again unless you buy another pass.
         Prices are shown in Ghana cedis on the plans page before you pay. Refunds follow our{" "}
-        <Link to="/refunds" className="text-emerald-600 dark:text-emerald-400 hover:underline">refund policy</Link>.
+        <Link to="/refunds" className="text-emerald-600 dark:text-emerald-400 underline">refund policy</Link>.
       </p>
 
       <h2>Availability</h2>
@@ -110,7 +110,7 @@ export function PrivacyPage() {
         <li><strong>Chats:</strong> the messages you send and the replies, so you can come back to them.</li>
         <li><strong>Usage:</strong> how many messages you send each day. For visitors who aren't signed in, we keep the IP address to apply the free limit.</li>
         <li><strong>Payments:</strong> the payment reference, amount and date. Card and Mobile Money details go straight to Paystack; we never see or store them.</li>
-        <li><strong>Contact form:</strong> what you send us when you get in touch.</li>
+        <li><strong>Contact form:</strong> what you send us when you get in touch, and your IP address to limit spam.</li>
       </ul>
 
       <h2>How we use it</h2>

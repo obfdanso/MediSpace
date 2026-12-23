@@ -192,8 +192,8 @@ grant execute on function public.try_use_message(uuid, text, date, integer) to s
 grant execute on function public.refund_message(uuid, text, date) to service_role;
 
 -- ─── Contact messages ────────────────────────────────────────────────────────
--- Written by the public contact form. Anyone may send one; nobody can read
--- them through the API, so view them in the Supabase dashboard.
+-- Written by the server for the public contact form. Nobody can read them
+-- through the API, so view them in the Supabase dashboard.
 
 create table if not exists public.contact_messages (
   id          uuid primary key default gen_random_uuid(),
@@ -205,10 +205,10 @@ create table if not exists public.contact_messages (
 
 alter table public.contact_messages enable row level security;
 
-create policy "Anyone can send a contact message"
-  on public.contact_messages for insert
-  to anon, authenticated
-  with check (true);
+-- Contact messages now go through the server (api/contact), which blocks spam,
+-- so the browser may no longer write to the table directly
+drop policy if exists "Anyone can send a contact message" on public.contact_messages;
+revoke insert on public.contact_messages from anon, authenticated;
 
 -- ─── Premium payments ────────────────────────────────────────────────────────
 -- Premium lasts until this time; empty or in the past means Free
