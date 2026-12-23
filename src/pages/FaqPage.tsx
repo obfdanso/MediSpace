@@ -21,11 +21,11 @@ export default function FaqPage() {
               },
               {
                 q: "How accurate is the AI?",
-                a: "Our AI is trained on verified medical databases and continuously updated, but always consult healthcare professionals for medical decisions.",
+                a: "MediSpace uses a general-purpose AI model, so answers can be wrong or out of date. Always check with a health professional before making medical decisions.",
               },
               {
                 q: "Is my data secure?",
-                a: "Yes, your data is encrypted and only you can see your health profile and chats.",
+                a: "Your data is encrypted in transit, and other users can't see your health profile or chats. Your messages and profile are sent to our AI provider to write each answer. See the privacy policy for details.",
               },
             ].map((faq, i) => (
               <div
