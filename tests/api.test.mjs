@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', GROQ_API_KEY: 'x' })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-let vite, chat, prompt, calls, groq, usage
+let vite, chat, prompt, usageApi, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
@@ -15,6 +15,7 @@ before(async () => {
     if (url.includes('groq.com')) return JSON.parse(init.body).stream ? groq() : json({ choices: [{ message: { content: 'A Title' } }] })
     const path = new URL(url).pathname.replace('/rest/v1/', '')
     calls.push(`${method} ${path}`)
+    if (dbDown) return json({ message: 'down' }, 400)
     if (path === '/auth/v1/user') return json({ id: 'u1', email: 'a@b.c' })
     if (path === 'rpc/try_use_message') return json(usage)
     if (method === 'POST' && path === 'conversations') return json({ id: 'c1' }, 201)
@@ -23,10 +24,11 @@ before(async () => {
     return json([])
   }
   chat = await vite.ssrLoadModule('/api/chat.ts')
+  usageApi = await vite.ssrLoadModule('/api/usage.ts')
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
-beforeEach(() => { calls = []; usage = 1 })
+beforeEach(() => { calls = []; usage = 1; dbDown = false })
 
 const sse = (...parts) => () => new Response([...parts.map(c => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`), 'data: [DONE]\n\n'].join(''))
 const ask = async (body = {}) => {
@@ -66,6 +68,13 @@ test('the daily limit is enforced', async () => {
   usage = null
   groq = () => assert.fail('must not reach the AI')
   assert.equal((await ask()).status, 429)
+})
+
+test('the usage check reports a database that is down', async () => {
+  const get = () => usageApi.GET(new Request('https://site.test/api/usage'))
+  assert.equal((await get()).status, 200)
+  dbDown = true
+  assert.equal((await get()).status, 503)
 })
 
 test('age counts completed years, so a baby born last month is 0', t => {

@@ -72,7 +72,8 @@ export async function getTodayUsage(caller: Caller): Promise<number> {
   query = caller.userId
     ? query.eq('user_id', caller.userId)
     : query.eq('ip_address', caller.ip).is('user_id', null)
-  const { data } = await query.maybeSingle()
+  const { data, error } = await query.maybeSingle()
+  if (error) throw error
   return data?.message_count ?? 0
 }
 
