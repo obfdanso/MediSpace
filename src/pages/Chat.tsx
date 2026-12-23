@@ -12,7 +12,10 @@ export default function Chat() {
 
   // Once the free messages run out ChatUI locks the input and offers sign in,
   // so the last reply stays readable instead of being cut off by a redirect.
-  const handleNewMessage = () => setMessageCount(c => c + 1);
+  const handleNewMessage = () => {
+    setMessageCount(c => c + 1);
+    setSidebarRefreshKey(k => k + 1); // picks up the title written after the reply
+  };
 
   useEffect(() => {
     if (!isLoggedIn) setSelectedConversationId(null);
@@ -25,11 +28,11 @@ export default function Chat() {
 
   const handleNewChat = () => {
     setSelectedConversationId(null);
+    // Unsaved chats have no id to clear, so start a fresh ChatUI instead
+    setNewChatKey(k => k + 1);
   };
 
   return (
-    // Unsaved chats have no id to clear, so start a fresh ChatUI instead
-    setNewChatKey(k => k + 1);
     <div className="h-dvh w-full bg-stone-50 dark:bg-stone-900 text-stone-900 dark:text-stone-100 flex overflow-hidden font-sans">
       <ChatSidebar
         activeConversationId={selectedConversationId}
@@ -39,10 +42,10 @@ export default function Chat() {
       />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         <ChatUI
+          key={newChatKey}
           onNewMessage={handleNewMessage}
           messageCount={messageCount}
           conversationId={selectedConversationId}
-          key={newChatKey}
           onConversationCreated={handleConversationCreated}
         />
       </div>

@@ -193,9 +193,20 @@ export default function ChatUI({
     setIsStreaming(true);
     const seq = viewSeq.current;
     const stillHere = () => viewSeq.current === seq;
+    let finished = false;
+    const finish = () => {
+      finished = true;
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === aiMsgId ? { ...m, streaming: false } : m
+        )
+      );
+      setIsStreaming(false);
+      textareaRef.current?.focus();
+    };
 
     try {
-      const result = await sendChatMessage({
+      await sendChatMessage({
         message: userContent,
         conversationId: activeConversationId,
         topic,
@@ -210,37 +221,26 @@ export default function ChatUI({
         // still being written on the server after this
         onDone: (done) => {
           if (!stillHere()) return;
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === aiMsgId ? { ...m, streaming: false } : m
-            )
-          );
+          finish();
           setUsage({ left: done.usageLeft, limit: done.usageLimit });
-          setIsStreaming(false);
+          // Set now, not when the stream closes, so a quick follow-up
+          // joins this conversation instead of starting another
+          if (done.conversationId && done.conversationId !== activeConversationId) {
+            setActiveConversationId(done.conversationId);
+            if (onConversationCreated) onConversationCreated(done.conversationId);
+          }
         },
       });
 
-      if (!stillHere()) return;
-
-      // In case the stream ended without a "done" event
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === aiMsgId ? { ...m, streaming: false } : m
-        )
-      );
-
-      // Update conversation ID if newly created by backend
-      if (result.conversationId && result.conversationId !== activeConversationId) {
-        setActiveConversationId(result.conversationId);
-        if (onConversationCreated) onConversationCreated(result.conversationId);
-      }
-
-      setUsage({ left: result.usageLeft, limit: result.usageLimit });
-
       // Only answered messages count against the free allowance
       if (onNewMessage) onNewMessage();
+
+      // In case the stream ended without a "done" event
+      if (stillHere() && !finished) finish();
     } catch (err: unknown) {
-      if (!stillHere()) return;
+      if (!stillHere() || finished) return;
+      setIsStreaming(false);
+      textareaRef.current?.focus();
       // Remove the empty streaming placeholder
       setMessages((prev) => prev.filter((m) => m.id !== aiMsgId));
 
@@ -251,11 +251,6 @@ export default function ChatUI({
       // Rate limited — redirect to auth for anonymous users
       if (error.status === 429 && !isLoggedIn) {
         setTimeout(() => navigate("/auth"), 2000);
-      }
-    } finally {
-      if (stillHere()) {
-        setIsStreaming(false);
-        textareaRef.current?.focus();
       }
     }
   };
