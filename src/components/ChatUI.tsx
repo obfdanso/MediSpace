@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback, memo } from "react";
 import { ArrowUp, Loader2, Copy, Check, X, Lock, AlertTriangle } from "lucide-react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/components/AuthContext";
-import { getMessages } from "@/lib/supabase";
+import { getMessages, getHealthProfile } from "@/lib/supabase";
 import { sendChatMessage, getUsage } from "@/lib/api";
 import { findEmergency } from "@/lib/emergency";
 import EmergencyNotice from "./EmergencyNotice";
@@ -111,6 +111,14 @@ export default function ChatUI({
     });
     return () => { cancelled = true; };
   }, [isLoggedIn, user?.id]);
+
+  // People who saved a health profile before we asked permission to use it
+  const [askConsent, setAskConsent] = useState(false);
+  const consentUndecided = !!user && user.user_metadata?.ai_consent === undefined;
+  useEffect(() => {
+    if (!user || !consentUndecided) return setAskConsent(false);
+    getHealthProfile(user.id).then((hp) => setAskConsent(!!hp)).catch(() => {});
+  }, [user?.id, consentUndecided]);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
 
   useEffect(() => {
@@ -289,6 +297,12 @@ export default function ChatUI({
     <div className="w-full">
       {/* Notices sit right above the composer instead of as full-width bars */}
       {emergency && <EmergencyNotice kind={emergency} onDismiss={() => setDismissedEmergencyId(emergencyMsg!.id)} />}
+      {askConsent && (
+        <p className="mb-2 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-sm text-amber-900 dark:text-amber-200">
+          Answers don't use your health profile, including allergies and medicines, until you agree.{" "}
+          <Link to="/billing?tab=profile" className="font-semibold underline">Review and choose</Link>
+        </p>
+      )}
       {errorBanner && (
         <div role="alert" className="mb-2 flex items-start gap-2 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-700 dark:text-red-300">
           <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
@@ -362,7 +376,9 @@ export default function ChatUI({
 
       <p className="mt-2 text-center text-[11px] text-stone-500 dark:text-stone-400">
         MediSpace can make mistakes and is not a substitute for professional medical advice. In an emergency, call{" "}
-        <a href="tel:112" className="font-semibold text-red-700 dark:text-red-400 hover:underline">112</a>.
+        <a href="tel:112" className="font-semibold text-red-700 dark:text-red-400 hover:underline">112</a>.{" "}
+        Messages are sent to our AI provider to write replies.{" "}
+        <Link to="/privacy" className="underline">Privacy</Link>.
         {!isLoggedIn && (
           <>
             {" "}

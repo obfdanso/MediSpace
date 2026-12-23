@@ -25,7 +25,7 @@ export default function FaqPage() {
               },
               {
                 q: "Is my data secure?",
-                a: "Your data is encrypted in transit, and other users can't see your health profile or chats. Your messages and profile are sent to our AI provider to write each answer. See the privacy policy for details.",
+                a: "Your data is encrypted in transit, and other users can't see your health profile or chats. Your messages are sent to our AI provider to write each answer, with your health profile only if you agree. See the privacy policy for details.",
               },
             ].map((faq, i) => (
               <div

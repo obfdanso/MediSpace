@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/components/AuthContext'
-import { getHealthProfile, upsertHealthProfile, upsertProfile } from '@/lib/supabase'
+import { getHealthProfile, upsertHealthProfile, upsertProfile, setAiConsent } from '@/lib/supabase'
+import HealthConsent from '@/src/components/HealthConsent'
 import { ChevronRight, ChevronLeft, Check } from 'lucide-react'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -55,6 +56,7 @@ export default function OnboardingPage() {
   const [customCondition, setCustomCondition] = useState('')
   const [customAllergy, setCustomAllergy] = useState('')
   const [customMed, setCustomMed] = useState('')
+  const [consent, setConsent] = useState(false)
 
   const [data, setData] = useState<HealthData>({
     date_of_birth: '',
@@ -74,6 +76,7 @@ export default function OnboardingPage() {
   // Always check for a saved health profile, so finishing can't blank one out
   useEffect(() => {
     if (!user) return
+    setConsent(user.user_metadata?.ai_consent === true)
     getHealthProfile(user.id).then(hp => {
       setProfileLoaded(true)
       if (!hp) return
@@ -148,6 +151,13 @@ export default function OnboardingPage() {
     if (!user) return
     setSaving(true)
     setError('')
+
+    const { error: consentErr } = await setAiConsent(consent)
+    if (consentErr) {
+      setError(consentErr.message)
+      setSaving(false)
+      return
+    }
 
     const { error: healthErr } = await upsertHealthProfile({
       user_id: user.id,
@@ -622,6 +632,8 @@ export default function OnboardingPage() {
               </div>
             </StepCard>
           )}
+
+          {step === 3 && <div className="mt-4"><HealthConsent checked={consent} onChange={setConsent} /></div>}
 
           {/* Error */}
           {error && (

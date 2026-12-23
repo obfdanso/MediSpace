@@ -24,7 +24,7 @@ export default function SafetyPage() {
               <li>To write replies, your message and health profile are sent to our AI provider, Groq</li>
               <li>Your account and chats are stored with Supabase, and payments are handled by Paystack, so we never see your card or Mobile Money details</li>
               <li>We don't sell your data or use it for advertising</li>
-              <li>You can ask us to delete your data at any time</li>
+              <li>You can download your data or delete your account at any time in Settings</li>
             </ul>
             <p className="text-gray-600 dark:text-gray-300">
               MediSpace gives general information, not medical advice. In an emergency, call 112.

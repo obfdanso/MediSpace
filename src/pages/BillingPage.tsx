@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Check, X, Zap, Shield, Loader2, Sun, Moon, User, CreditCard, Settings } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { useTheme } from "@/components/ThemeProvider";
-import { getHealthProfile, upsertHealthProfile, isPremium } from "@/lib/supabase";
-import { getPlans, startCheckout, verifyPayment } from "@/lib/api";
+import { getHealthProfile, upsertHealthProfile, isPremium, setAiConsent, exportMyData } from "@/lib/supabase";
+import { getPlans, startCheckout, verifyPayment, deleteAccount } from "@/lib/api";
+import HealthConsent from "@/src/components/HealthConsent";
 import type { Plan } from "@/lib/api";
 
 type Tab = "plan" | "profile" | "preferences";
@@ -26,7 +27,8 @@ export default function BillingPage() {
   const navigate = useNavigate();
   const { isLoggedIn, isLoading: authLoading, user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [tab, setTab] = useState<Tab>("plan");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get("tab") === "profile" ? "profile" : "plan");
 
   useEffect(() => {
     if (!authLoading && !isLoggedIn) navigate("/auth");
@@ -296,6 +298,8 @@ function ProfileForm({ userId }: { userId: string | null }) {
   const [customCondition, setCustomCondition] = useState("");
   const [customAllergy, setCustomAllergy] = useState("");
   const [customMed, setCustomMed] = useState("");
+  const { user } = useAuth();
+  const [consent, setConsent] = useState(user?.user_metadata?.ai_consent === true);
 
   const [data, setData] = useState({
     date_of_birth: "", gender: "", height_cm: "", weight_kg: "", blood_type: "",
@@ -351,6 +355,13 @@ function ProfileForm({ userId }: { userId: string | null }) {
     if (!userId) return;
     setSaving(true);
     setMessage(null);
+    // First, so switching it off works even if saving the rest fails
+    const { error: consentError } = await setAiConsent(consent);
+    if (consentError) {
+      setSaving(false);
+      setMessage({ type: "error", text: consentError.message });
+      return;
+    }
     const { error } = await upsertHealthProfile({
       user_id: userId,
       date_of_birth: data.date_of_birth || null,
@@ -503,6 +514,8 @@ function ProfileForm({ userId }: { userId: string | null }) {
         </div>
       </Section>
 
+      <HealthConsent checked={consent} onChange={setConsent} />
+
       <button
         onClick={handleSave}
         disabled={saving}
@@ -566,7 +579,96 @@ function PreferencesTab({ theme, toggleTheme, logout }: {
           </div>
         </div>
       </Section>
+
+      <YourData logout={logout} />
     </div>
+  );
+}
+
+// ─── Your Data ────────────────────────────────────────────────────────────────
+
+function YourData({ logout }: { logout: () => Promise<void> }) {
+  const { user } = useAuth();
+  const [busy, setBusy] = useState<"download" | "delete" | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [error, setError] = useState("");
+
+  const download = async () => {
+    if (!user) return;
+    setBusy("download");
+    setError("");
+    try {
+      const file = new Blob([JSON.stringify(await exportMyData(user), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `medispace-data-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      setError("We couldn't collect all your data. Please try again.");
+    }
+    setBusy(null);
+  };
+
+  const remove = async () => {
+    setBusy("delete");
+    setError("");
+    const problem = await deleteAccount();
+    if (problem) {
+      setError(problem);
+      setBusy(null);
+      return;
+    }
+    await logout();
+    // A full page load, so nothing of the account stays in memory
+    window.location.replace("/auth?deleted=1");
+  };
+
+  return (
+    <Section title="Your Data">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Download my data</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats and payments in one file</p>
+          </div>
+          <button onClick={download} disabled={busy !== null}
+            className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
+            {busy === "download" ? "Preparing..." : "Download"}
+          </button>
+        </div>
+        <div className="border-t border-gray-100 dark:border-gray-800 pt-4">
+          {!confirming ? (
+            <button onClick={() => setConfirming(true)} disabled={busy !== null}
+              className="px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-60">
+              Delete my account
+            </button>
+          ) : (
+            <form onSubmit={e => { e.preventDefault(); remove(); }} className="space-y-3">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
+                This permanently deletes your account, health profile and all chats, and ends any Premium days you have left.
+                It can't be undone. We keep only the reference, amount and date of past payments, without your name or email.
+              </p>
+              <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>
+              <input id="confirm-delete" value={typed} onChange={e => setTyped(e.target.value)} autoFocus autoComplete="off" className={inputCls} />
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={() => { setConfirming(false); setTyped(""); setError(""); }} disabled={busy !== null}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
+                  Keep my account
+                </button>
+                <button type="submit" disabled={typed.trim().toUpperCase() !== "DELETE" || busy !== null}
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-60">
+                  {busy === "delete" ? "Deleting..." : "Delete forever"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </div>
+    </Section>
   );
 }
 

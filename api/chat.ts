@@ -87,9 +87,12 @@ export async function POST(req: Request): Promise<Response> {
       history = (msgs ?? []).reverse() as ChatMessage[]
     }
 
-    const { data: hp } = await db
-      .from('health_profiles').select('*').eq('user_id', caller.userId).maybeSingle()
-    healthProfile = hp as HealthProfile | null
+    // Health details only go to the AI provider with the user's agreement
+    if (caller.aiConsent) {
+      const { data: hp } = await db
+        .from('health_profiles').select('*').eq('user_id', caller.userId).maybeSingle()
+      healthProfile = hp as HealthProfile | null
+    }
   }
 
   // ── Ask the model ─────────────────────────────────────────────────────────

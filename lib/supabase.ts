@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import type { User } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -103,6 +104,54 @@ export async function upsertHealthProfile(profile: Partial<HealthProfile> & { us
     .select()
     .single()
   return { data, error }
+}
+
+/** Records whether the health profile may be sent to the AI provider. */
+export async function setAiConsent(agreed: boolean) {
+  const { error } = await supabase.auth.updateUser({
+    data: { ai_consent: agreed, ai_consent_at: new Date().toISOString() },
+  })
+  return { error }
+}
+
+// ─── Download my data ─────────────────────────────────────────────────────────
+
+/** Every row the signed-in user may see. The database returns big tables in pages. */
+async function allRows(table: string, key: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rows: any[] = []
+  for (;;) {
+    const { data, error } = await supabase.from(table).select('*').order(key).range(rows.length, rows.length + 999)
+    if (error) throw error
+    if (!data.length) return rows
+    rows.push(...data)
+  }
+}
+
+/** Everything stored about the signed-in user; throws if any part can't be loaded. */
+export async function exportMyData(user: User) {
+  const [profile, healthProfile, conversations, messages, payments, dailyUsage] = await Promise.all([
+    allRows('profiles', 'id'),
+    allRows('health_profiles', 'id'),
+    allRows('conversations', 'created_at'),
+    allRows('messages', 'id'),
+    allRows('payments', 'reference'),
+    allRows('daily_usage', 'date'),
+  ])
+  return {
+    exported_at: new Date().toISOString(),
+    account: { id: user.id, email: user.email, created_at: user.created_at, details: user.user_metadata },
+    profile,
+    health_profile: healthProfile,
+    conversations: conversations.map(c => ({
+      ...c,
+      messages: messages
+        .filter(m => m.conversation_id === c.id)
+        .sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    })),
+    payments,
+    daily_usage: dailyUsage,
+  }
 }
 
 // ─── Conversation helpers ─────────────────────────────────────────────────────

@@ -115,7 +115,7 @@ export function PrivacyPage() {
 
       <h2>How we use it</h2>
       <ul>
-        <li>To answer your questions. Your health profile is included with your messages so answers fit you.</li>
+        <li>To answer your questions. If you agree, your health profile is included with your messages so answers fit you. You can change your mind in Settings at any time.</li>
         <li>To run your account, apply message limits and switch on Premium.</li>
         <li>To fix problems and keep the service safe.</li>
       </ul>
@@ -125,7 +125,7 @@ export function PrivacyPage() {
       <p>{SITE_NAME} relies on a few services to work. Each only gets what it needs:</p>
       <ul>
         <li><strong>Supabase</strong> stores your account, health profile and chats.</li>
-        <li><strong>Groq</strong> runs the AI model. Your message, recent chat and health profile are sent to it to write each reply.</li>
+        <li><strong>Groq</strong> runs the AI model. Your message and recent chat are sent to it to write each reply, with your health profile only if you agreed.</li>
         <li><strong>Paystack</strong> processes payments.</li>
         <li><strong>Vercel</strong> hosts the website and keeps short-lived technical logs.</li>
       </ul>
@@ -133,14 +133,15 @@ export function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your account, health profile and chats until you delete them or your account. Payment records are kept
-        as long as the law requires for financial records. Daily usage counts are only needed for the day they cover.
+        We keep your account, health profile and chats until you delete them or your account. When you delete your account, we keep only
+        the reference, amount and date of past payments for our financial records, without your name or email. Paystack
+        keeps its own record of payments. Daily usage counts are only needed for the day they cover.
       </p>
 
       <h2>Your rights</h2>
       <p>
-        You can ask to see, correct or delete your data, or close your account, at any time. Email <Email /> from the
-        address on your account and we will reply within 30 days. You can also complain to the Data Protection Commission of Ghana.
+        You can download your data or delete your account at any time in Settings, under Preferences. For anything else,
+        including contact form messages, email <Email /> from the address on your account and we will reply within 30 days. You can also complain to the Data Protection Commission of Ghana.
       </p>
 
       <h2>Children</h2>

@@ -5,31 +5,37 @@ import { createServer } from 'vite'
 
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', GROQ_API_KEY: 'x' })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-let vite, chat, prompt, usageApi, contact, calls, groq, usage, dbDown
+const U1 = '11111111-1111-4111-8111-111111111111'
+let vite, chat, prompt, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input?.url ?? input), method = init.method ?? 'GET'
-    if (url.includes('groq.com')) return JSON.parse(init.body).stream ? groq() : json({ choices: [{ message: { content: 'A Title' } }] })
+    if (url.includes('groq.com')) return (sent = init.body, JSON.parse(sent).stream) ? (prompted = sent, groq()) : json({ choices: [{ message: { content: 'A Title' } }] })
     const path = new URL(url).pathname.replace('/rest/v1/', '')
     calls.push(`${method} ${path}`)
+    if (init.body && method === 'PATCH') patches.push(JSON.parse(init.body))
     if (dbDown) return json({ message: 'down' }, 400)
-    if (path === '/auth/v1/user') return json({ id: 'u1', email: 'a@b.c' })
+    if (path === '/auth/v1/user') return json({ id: U1, email: 'a@b.c', user_metadata: { ai_consent: consent } })
+    if (path === '/auth/v1/admin/users/' + U1) return deleteFails ? json({ message: 'no' }, 500) : json({})
+    if (path === 'payments') return payments.clone()
+    if (path === 'health_profiles') return json([{ allergies: ['Penicillin'] }])
     if (path === 'rpc/try_use_message') return json(usage)
     if (method === 'POST' && path === 'conversations') return json({ id: 'c1' }, 201)
     if (method === 'POST' && path === 'messages') return json({ id: 'm1' }, 201)
-    if (path === 'conversations' && method === 'GET') return json([{ id: 'c1', user_id: url.includes('eq.theirs') ? 'u2' : 'u1' }])
+    if (path === 'conversations' && method === 'GET') return json([{ id: 'c1', user_id: url.includes('eq.theirs') ? 'u2' : U1 }])
     return json([])
   }
   chat = await vite.ssrLoadModule('/api/chat.ts')
   usageApi = await vite.ssrLoadModule('/api/usage.ts')
   contact = await vite.ssrLoadModule('/api/contact.ts')
+  account = await vite.ssrLoadModule('/api/account.ts')
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
-beforeEach(() => { calls = []; usage = 1; dbDown = false })
+beforeEach(() => { calls = []; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
 
 const sse = (...parts) => () => new Response([...parts.map(c => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`), 'data: [DONE]\n\n'].join(''))
 const ask = async (body = {}) => {
@@ -91,6 +97,38 @@ test('the contact form saves real messages and stops spam', async () => {
   usage = null
   assert.equal(await send(good), 429)
   assert.ok(!calls.includes('POST contact_messages'))
+})
+
+test('the health profile reaches the AI only with consent', async () => {
+  groq = sse('ok')
+  for (const [value, shared] of [[undefined, false], [false, false], [true, true]]) {
+    consent = value
+    await ask()
+    assert.equal(prompted.includes('Penicillin'), shared)
+  }
+})
+
+test('deleting an account keeps payments without their owner', async () => {
+  const remove = async (headers = { authorization: 'Bearer t' }) => (await account.DELETE(new Request('https://site.test/api/account', { method: 'DELETE', headers }))).status
+  const DELETED = 'DELETE /auth/v1/admin/users/' + U1
+  assert.equal(await remove({}), 401)
+  assert.ok(!calls.includes(DELETED))
+  assert.equal(await remove(), 200)
+  assert.ok(calls.indexOf('PATCH payments') < calls.indexOf(DELETED))
+  assert.deepEqual(patches, [{ user_id: null }])
+
+  // Payments can't be kept (e.g. the database script hasn't run): delete nothing
+  calls = []
+  payments = json({ message: 'not null' }, 400)
+  assert.equal(await remove(), 500)
+  assert.ok(!calls.includes(DELETED))
+
+  // The delete itself fails: give the payments back to their owner
+  patches = []
+  payments = json([{ reference: 'ms_1' }])
+  deleteFails = true
+  assert.equal(await remove(), 500)
+  assert.deepEqual(patches, [{ user_id: null }, { user_id: U1 }])
 })
 
 test('age counts completed years, so a baby born last month is 0', t => {

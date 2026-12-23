@@ -18,7 +18,8 @@ export default function AuthPage() {
   const [loginPassword, setLoginPassword] = useState('')
   const [loginLoading, setLoginLoading] = useState(false)
   const [loginError, setLoginError] = useState('')
-  const [loginNotice, setLoginNotice] = useState('')
+  const [loginNotice, setLoginNotice] = useState(() =>
+    new URLSearchParams(window.location.search).has('deleted') ? 'Your account and data have been deleted.' : '')
   const [resetSending, setResetSending] = useState(false)
 
   const handleForgotPassword = async () => {

@@ -45,6 +45,8 @@ export interface Caller {
   email: string | null
   tier: Tier
   ip: string
+  /** Agreed to have their health profile sent to the AI provider */
+  aiConsent?: boolean
 }
 
 /** Works out who sent the request from the Supabase access token, if any. */
@@ -60,7 +62,13 @@ export async function getCaller(req: Request): Promise<Caller> {
   // Premium is a paid pass: it counts only while premium_until is in the future
   const { data: profile } = await db.from('profiles').select('premium_until').eq('id', data.user.id).maybeSingle()
   const until = profile?.premium_until ? new Date(profile.premium_until).getTime() : 0
-  return { userId: data.user.id, email: data.user.email ?? null, tier: until > Date.now() ? 'premium' : 'free', ip }
+  return {
+    userId: data.user.id,
+    email: data.user.email ?? null,
+    tier: until > Date.now() ? 'premium' : 'free',
+    ip,
+    aiConsent: data.user.user_metadata?.ai_consent === true,
+  }
 }
 
 const today = () => new Date().toISOString().slice(0, 10)

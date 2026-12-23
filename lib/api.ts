@@ -155,6 +155,20 @@ export async function sendContactMessage(form: { name: string; email: string; me
   }
 }
 
+// ─── Account ──────────────────────────────────────────────────────────────────
+
+/** Permanently deletes the signed-in account. Resolves to an error message, or null when deleted. */
+export async function deleteAccount(): Promise<string | null> {
+  const fallback = "We couldn't delete your account. Please try again later."
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/account`, { method: 'DELETE', headers: await authHeaders() })
+    if (res.ok) return null
+    return (await res.json()).error ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
 // ─── Billing ──────────────────────────────────────────────────────────────────
 
 export interface Plan {
