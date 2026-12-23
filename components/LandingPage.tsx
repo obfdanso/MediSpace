@@ -11,6 +11,7 @@ import {
   Pill,
   ShieldAlert,
   Sparkles,
+  History,
 } from "lucide-react";
 import Footer from './Footer'
 
@@ -42,7 +43,7 @@ export default function LandingPage() {
             animate="visible"
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 md:mb-8 leading-tight tracking-tight"
           >
-            Your entire health journey in one place
+            Clear health answers, any time
           </motion.h1>
           <motion.p
             variants={fadeUp}
@@ -51,8 +52,8 @@ export default function LandingPage() {
             custom={1}
             className="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-12 max-w-3xl mx-auto"
           >
-            Add your medical records and health data. Get AI-powered insights.
-            Have your personal health assistant work for you.
+            Ask about symptoms and medicines in plain language.
+            Add your health profile once, and answers take it into account.
           </motion.p>
           <motion.div
             variants={fadeUp}
@@ -88,11 +89,11 @@ export default function LandingPage() {
         className="max-w-5xl mx-auto px-6 py-20"
       >
         <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center text-gray-900 dark:text-white leading-tight mb-6">
-          AI Is Better When It Has All Your Health Context
+          AI Is Better When It Knows Your Health Context
         </h2>
         <p className="text-lg text-center text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-          ChatGPT doesn't know your medical history. Google doesn't track your medications.
-          MediSpace has everything in one place.
+          Tell MediSpace your conditions, allergies and medicines once,
+          and it keeps them in mind whenever you chat signed in.
         </p>
       </motion.section>
 
@@ -109,7 +110,7 @@ export default function LandingPage() {
             Powerful Features for Your Health
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Everything you need to manage your health in one intelligent platform
+            Pick a topic to start a chat about it
           </p>
         </motion.div>
 
@@ -179,16 +180,16 @@ export default function LandingPage() {
             viewport={{ once: true, amount: 0.3 }}
           >
             <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-              All Your Health Data In One Place
+              A Health Profile That Shapes Your Answers
             </h3>
             <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
-              Store medical records, prescriptions, and test results. Everything automatically organized and searchable.
+              Fill in a short profile when you sign up, and change it whenever you like.
             </p>
             <div className="space-y-4">
               {[
-                { title: 'Intelligent Storage', desc: 'All records are auto-tagged and categorized' },
-                { title: 'Secure & Private', desc: 'Encrypted and visible only to you' },
-                { title: 'Easy Sharing', desc: 'Share with healthcare providers instantly' },
+                { title: 'Conditions and Allergies', desc: 'So answers can point out what may not suit you' },
+                { title: 'Current Medicines', desc: 'So possible clashes can be flagged for your pharmacist' },
+                { title: 'Private', desc: "Other users can't see your profile or chats" },
               ].map((item, i) => (
                 <motion.div
                   key={item.title}
@@ -231,9 +232,7 @@ export default function LandingPage() {
             viewport={{ once: true, amount: 0.3 }}
             className="bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 rounded-3xl p-8 md:p-16 flex items-center justify-center min-h-[240px] md:min-h-[400px]"
           >
-            <svg className="w-32 h-32 text-purple-400 dark:text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
+            <History className="w-32 h-32 text-purple-400 dark:text-purple-600" strokeWidth={1.5} aria-hidden="true" />
           </motion.div>
           <motion.div
             variants={fadeUp}
@@ -242,16 +241,16 @@ export default function LandingPage() {
             viewport={{ once: true, amount: 0.3 }}
           >
             <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-              Smart Health Monitoring
+              Pick Up Where You Left Off
             </h3>
             <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
-              Track symptoms, medications, and vitals. Get AI-powered insights to stay on top of your health.
+              Sign in and your chats are saved, so you can go back to an answer when you need it.
             </p>
             <div className="space-y-4">
               {[
-                { title: 'Medication Reminders', desc: 'Never miss a dose with smart notifications' },
-                { title: 'Symptom Tracking', desc: 'Log and analyze symptoms over time' },
-                { title: 'Health Insights', desc: 'AI-powered trends and recommendations' },
+                { title: 'Saved Chats', desc: 'Reopen a chat and keep asking' },
+                { title: 'Quick Search', desc: 'Find an earlier chat by its title' },
+                { title: 'Any Device', desc: 'Sign in on your phone or computer to see the same chats' },
               ].map((item, i) => (
                 <motion.div
                   key={item.title}
@@ -342,7 +341,7 @@ export default function LandingPage() {
             Experience MediSpace Today
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
-            Your entire health journey, in one place.
+            Ask your first question now, no account needed.
           </p>
           <Link to="/chat" className="inline-block bg-emerald-600 text-white dark:text-gray-900 px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
             Try AI Chat
