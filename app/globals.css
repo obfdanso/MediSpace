@@ -2,13 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@import "@fontsource/geist-sans/latin.css";
-@import "@fontsource/geist-mono/latin.css";
-@import "@fontsource/pt-serif/400.css";
-@import "@fontsource/pt-serif/700.css";
-@import "@fontsource/lobster-two/400.css";
-@import "@fontsource/lobster-two/700.css";
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -16,6 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-pt-serif: "PT Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-lobster: "Lobster Two", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -57,8 +52,6 @@
 :root {
   --font-geist-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  --font-pt-serif: "PT Serif", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-lobster-two: "Lobster Two", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
   --radius: 0.625rem;
   --background: oklch(1 0 0);
