@@ -57,7 +57,7 @@ export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | nu
   if (hp) {
     const facts: string[] = []
     if (hp.date_of_birth) {
-      const age = new Date().getFullYear() - new Date(hp.date_of_birth).getFullYear()
+      const age = Math.floor((Date.now() - new Date(hp.date_of_birth).getTime()) / (365.25 * 86_400_000))
       facts.push(`Age: about ${age}`)
     }
     if (hp.gender) facts.push(`Gender: ${hp.gender}`)
