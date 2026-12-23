@@ -1,0 +1,17 @@
+# Checks the live site every hour. GitHub emails the repo owner when it fails.
+# /api/usage reads the database, which also keeps the free Supabase project from pausing.
+name: Uptime
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Website
+        run: curl -fsS -o /dev/null --max-time 20 --retry 3 --retry-delay 20 --retry-all-errors https://medi-space.vercel.app/
+      - name: API and database
+        run: curl -fsS --max-time 20 --retry 3 --retry-delay 20 --retry-all-errors https://medi-space.vercel.app/api/usage
