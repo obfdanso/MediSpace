@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/components/AuthContext'
+import { passwordProblem, PASSWORD_HINT } from '@/lib/password'
 
 // Opened from the reset link in the email; the link signs the person in for this one purpose
 export default function ResetPasswordPage() {
@@ -15,8 +16,8 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-    if (password.length < 6) return setError('Password must be at least 6 characters.')
-    if (password !== confirm) return setError('Passwords do not match.')
+    const problem = passwordProblem(password, confirm)
+    if (problem) return setError(problem)
     setSaving(true)
     const { error } = await updatePassword(password)
     setSaving(false)
@@ -54,7 +55,7 @@ export default function ResetPasswordPage() {
         )}
         <div>
           <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">New password</label>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder="At least 6 characters" className={input} />
+          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" placeholder={PASSWORD_HINT} className={input} />
         </div>
         <div>
           <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm new password</label>

@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from './ThemeProvider'
 import { useAuth } from './AuthContext'
+import { passwordProblem, PASSWORD_HINT } from '@/lib/password'
 import { useState, useEffect, useRef } from 'react'
 import { User, LogOut, KeyRound, X, ClipboardList } from 'lucide-react'
 
@@ -76,12 +77,9 @@ const Navbar = () => {
       setPasswordError('Please fill in all fields.')
       return
     }
-    if (newPassword.length < 6) {
-      setPasswordError('Password must be at least 6 characters.')
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError('Passwords do not match.')
+    const problem = passwordProblem(newPassword, confirmPassword)
+    if (problem) {
+      setPasswordError(problem)
       return
     }
     setPasswordLoading(true)
@@ -342,7 +340,7 @@ const Navbar = () => {
                     type="password"
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
-                    placeholder="Min. 6 characters"
+                    placeholder={PASSWORD_HINT}
                     className="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
                   />
                 </div>

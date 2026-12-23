@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useTheme } from '@/components/ThemeProvider'
 import { useAuth } from '@/components/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { passwordProblem, PASSWORD_HINT } from '@/lib/password'
 import { ShieldCheck, Sparkles, FlaskConical, ClipboardList, Lock, Sun, Moon, ArrowRight } from 'lucide-react'
 
 type Tab = 'login' | 'signup'
@@ -78,12 +79,9 @@ export default function AuthPage() {
       setSignupError('Please fill in all fields.')
       return
     }
-    if (signupPassword.length < 6) {
-      setSignupError('Password must be at least 6 characters.')
-      return
-    }
-    if (signupPassword !== signupConfirm) {
-      setSignupError('Passwords do not match.')
+    const problem = passwordProblem(signupPassword, signupConfirm)
+    if (problem) {
+      setSignupError(problem)
       return
     }
     setSignupLoading(true)
@@ -420,7 +418,7 @@ export default function AuthPage() {
                         type={showSignupPassword ? 'text' : 'password'}
                         value={signupPassword}
                         onChange={e => setSignupPassword(e.target.value)}
-                        placeholder="Min. 6 characters"
+                        placeholder={PASSWORD_HINT}
                         className="w-full pl-10 pr-11 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
                       />
                       <button type="button" onClick={() => setShowSignupPassword(p => !p)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition">
