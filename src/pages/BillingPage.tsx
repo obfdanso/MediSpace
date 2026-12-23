@@ -24,7 +24,7 @@ const COMMON_ALLERGIES = [
 
 export default function BillingPage() {
   const navigate = useNavigate();
-  const { isLoggedIn, isLoading: authLoading, user, profile, logout } = useAuth();
+  const { isLoggedIn, isLoading: authLoading, user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [tab, setTab] = useState<Tab>("plan");
 
@@ -86,7 +86,7 @@ export default function BillingPage() {
         </div>
 
         {tab === "plan" && <PlanTab />}
-        {tab === "profile" && <ProfileTab userId={user?.id ?? null} tier={isPremium(profile) ? "premium" : "free"} onUpgrade={() => setTab("plan")} />}
+        {tab === "profile" && <ProfileForm userId={user?.id ?? null} />}
         {tab === "preferences" && <PreferencesTab theme={theme} toggleTheme={toggleTheme} logout={logout} />}
       </div>
     </div>
@@ -287,32 +287,6 @@ function PlanTab() {
 
 // ─── Health Profile Tab ───────────────────────────────────────────────────────
 
-function ProfileTab({ userId, tier, onUpgrade }: { userId: string | null; tier: "free" | "premium"; onUpgrade: () => void }) {
-  if (tier !== "premium") {
-    return (
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-12 flex flex-col items-center text-center gap-5">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
-          <Zap size={26} className="text-emerald-600 dark:text-emerald-400" />
-        </div>
-        <div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Premium feature</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm">
-            Health profile personalisation is available on the Premium plan. Upgrade to let the AI tailor responses to your medical history.
-          </p>
-        </div>
-        <button
-          onClick={onUpgrade}
-          className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition shadow-sm"
-        >
-          <Zap size={15} /> Upgrade to Premium
-        </button>
-      </div>
-    );
-  }
-  return <ProfileForm userId={userId} />;
-}
-
-// Kept separate from the upsell above so its hooks always run in the same order
 function ProfileForm({ userId }: { userId: string | null }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
