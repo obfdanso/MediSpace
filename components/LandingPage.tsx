@@ -40,7 +40,7 @@ export default function LandingPage() {
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 md:mb-8 leading-tight tracking-tight font-pt-serif"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 dark:text-white mb-6 md:mb-8 leading-tight tracking-tight"
           >
             Your entire health journey in one place
           </motion.h1>
@@ -87,7 +87,7 @@ export default function LandingPage() {
         viewport={{ once: true, amount: 0.3 }}
         className="max-w-5xl mx-auto px-6 py-20"
       >
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center text-gray-900 dark:text-white leading-tight mb-6 font-pt-serif">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-center text-gray-900 dark:text-white leading-tight mb-6">
           AI Is Better When It Has All Your Health Context
         </h2>
         <p className="text-lg text-center text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
@@ -105,7 +105,7 @@ export default function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           className="text-center mb-16"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-8 leading-tight font-pt-serif">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-8 leading-tight">
             Powerful Features for Your Health
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
@@ -178,7 +178,7 @@ export default function LandingPage() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
           >
-            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight font-pt-serif">
+            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
               All Your Health Data In One Place
             </h3>
             <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
@@ -241,7 +241,7 @@ export default function LandingPage() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
           >
-            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight font-pt-serif">
+            <h3 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
               Smart Health Monitoring
             </h3>
             <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
@@ -285,7 +285,7 @@ export default function LandingPage() {
           viewport={{ once: true, amount: 0.3 }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight font-pt-serif">
+          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 leading-tight">
             Clear Health Answers for Everyday Questions
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
@@ -338,7 +338,7 @@ export default function LandingPage() {
         className="max-w-6xl mx-auto px-6 py-16 md:py-32"
       >
         <div className="text-center">
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-8 leading-tight font-lobster">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-8 leading-tight">
             Experience MediSpace Today
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">

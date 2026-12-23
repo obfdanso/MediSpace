@@ -170,7 +170,7 @@ export default function ChatSidebar({
         {/* Header */}
         <div className={`flex items-center h-14 px-2 ${isOpen ? 'justify-between' : 'justify-center'}`}>
           {isOpen && (
-            <button onClick={() => navigate('/')} className="px-2 font-pt-serif text-lg font-bold text-stone-900 dark:text-stone-100 truncate">
+            <button onClick={() => navigate('/')} className="px-2 text-lg font-bold text-stone-900 dark:text-stone-100 truncate">
               MediSpace
             </button>
           )}

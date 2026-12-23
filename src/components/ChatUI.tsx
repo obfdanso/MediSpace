@@ -399,7 +399,7 @@ export default function ChatUI({
         // Empty state: greeting and composer centred, like a fresh page
         <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center px-4 pb-[10vh]">
           <div className="w-full max-w-2xl">
-            <h1 className="text-center font-pt-serif text-3xl md:text-4xl text-stone-800 dark:text-stone-100 mb-8 flex items-center justify-center gap-3">
+            <h1 className="text-center text-3xl md:text-4xl text-stone-800 dark:text-stone-100 mb-8 flex items-center justify-center gap-3">
               <span className="text-emerald-600 dark:text-emerald-400 text-2xl md:text-3xl" aria-hidden>✻</span>
               {topic ? `Let's talk about ${topic}` : `${timeGreeting()}${firstName ? `, ${firstName}` : ""}`}
             </h1>

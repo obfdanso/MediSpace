@@ -13,7 +13,7 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
               </div>
-              <span className="text-xl font-bold text-gray-800 dark:text-gray-100 font-lobster">
+              <span className="text-xl font-bold text-gray-800 dark:text-gray-100">
                 MediSpace
               </span>
             </div>

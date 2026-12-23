@@ -123,7 +123,7 @@ const Navbar = () => {
                 </svg>
               </div>
               {!isScrolled && (
-                <span className="text-lg font-semibold text-gray-800 dark:text-gray-100 font-lobster">
+                <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">
                   MediSpace
                 </span>
               )}

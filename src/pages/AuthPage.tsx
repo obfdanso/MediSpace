@@ -154,7 +154,7 @@ export default function AuthPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
           </div>
-          <span className="text-white text-xl font-bold font-lobster">MediSpace</span>
+          <span className="text-white text-xl font-bold">MediSpace</span>
         </Link>
 
         <div className="flex items-center gap-3">

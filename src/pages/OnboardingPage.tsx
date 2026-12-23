@@ -192,7 +192,7 @@ export default function OnboardingPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
           </div>
-          <span className="text-lg font-semibold text-gray-800 dark:text-gray-100 font-lobster">MediSpace</span>
+          <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">MediSpace</span>
         </div>
         {isEditMode ? (
           <button

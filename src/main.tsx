@@ -5,13 +5,6 @@ import { Analytics } from "@vercel/analytics/react";
 
 import App from "./App";
 import ErrorBoundary from "@/components/ErrorBoundary";
-// Imported here, not in globals.css, so Vite bundles the font files in production
-import "@fontsource/geist-sans/latin.css";
-import "@fontsource/geist-mono/latin.css";
-import "@fontsource/pt-serif/400.css";
-import "@fontsource/pt-serif/700.css";
-import "@fontsource/lobster-two/400.css";
-import "@fontsource/lobster-two/700.css";
 import "../app/globals.css";
 
 // After a new deploy, old page files disappear; reload once to fetch the new ones
