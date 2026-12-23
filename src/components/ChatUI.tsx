@@ -95,6 +95,7 @@ export default function ChatUI({
   // Bumped whenever the visible conversation changes, so a reply that is
   // still streaming for the previous chat can't write into the new one
   const viewSeq = useRef(0);
+  useEffect(() => () => { viewSeq.current++; }, []);
 
   const remainingMessages = usage ? usage.left : Math.max(0, DEFAULT_ANON_LIMIT - messageCount);
   const allowance = usage?.limit ?? DEFAULT_ANON_LIMIT;
