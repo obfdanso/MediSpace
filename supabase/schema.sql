@@ -131,7 +131,7 @@ create index if not exists idx_conversations_user_updated on public.conversation
 create index if not exists idx_messages_conversation_created on public.messages (conversation_id, created_at);
 
 -- ── Daily usage (message limits) ──────────────────────────────────────────────
--- Only the server touches this table, using the secret key.
+-- Only the server writes to this table, using the secret key.
 create table if not exists public.daily_usage (
   id             uuid        default gen_random_uuid() primary key,
   user_id        uuid        references auth.users(id) on delete cascade,
@@ -145,7 +145,11 @@ create table if not exists public.daily_usage (
 );
 
 alter table public.daily_usage enable row level security;
--- No policies on purpose: the browser can't read or write it
+-- Read-only for the browser, so nobody can reset their own limit
+drop policy if exists "Users can view their own usage" on public.daily_usage;
+create policy "Users can view their own usage"
+  on public.daily_usage for select
+  using (auth.uid() = user_id);
 
 -- Claims one message from today's allowance in a single atomic step.
 -- Returns the new count, or null when the limit is already reached.
@@ -218,7 +222,7 @@ alter table public.profiles add column if not exists premium_until timestamptz;
 -- can never be credited twice.
 create table if not exists public.payments (
   reference      text        primary key,
-  user_id        uuid        not null references auth.users(id) on delete cascade,
+  user_id        uuid        references auth.users(id) on delete set null, -- empty once the account is deleted
   amount         integer     not null,              -- in pesewas
   currency       text        not null,
   provider       text        not null default 'paystack',
