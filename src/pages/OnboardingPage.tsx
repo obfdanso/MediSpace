@@ -51,6 +51,7 @@ export default function OnboardingPage() {
   const [step, setStep] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [profileLoaded, setProfileLoaded] = useState(false)
   const [customCondition, setCustomCondition] = useState('')
   const [customAllergy, setCustomAllergy] = useState('')
   const [customMed, setCustomMed] = useState('')
@@ -74,6 +75,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!isEditMode || !user) return
     getHealthProfile(user.id).then(hp => {
+      setProfileLoaded(true)
       if (!hp) return
       setData({
         date_of_birth: hp.date_of_birth ?? '',
@@ -89,7 +91,7 @@ export default function OnboardingPage() {
         exercise_frequency: hp.exercise_frequency ?? '',
         primary_health_goal: hp.primary_health_goal ?? '',
       })
-    })
+    }).catch(() => setError("We couldn't load your health profile. Reload the page to try again."))
   }, [isEditMode, user?.id])
 
   const set = <K extends keyof HealthData>(key: K, value: HealthData[K]) => {
@@ -661,7 +663,7 @@ export default function OnboardingPage() {
             ) : (
               <button
                 onClick={handleSubmit}
-                disabled={saving}
+                disabled={saving || (isEditMode && !profileLoaded)}
                 className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition shadow-md disabled:opacity-60"
               >
                 {saving ? (

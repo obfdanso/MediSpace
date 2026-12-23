@@ -289,6 +289,7 @@ function PlanTab() {
 
 function ProfileForm({ userId }: { userId: string | null }) {
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [customCondition, setCustomCondition] = useState("");
@@ -321,8 +322,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
           primary_health_goal: hp.primary_health_goal ?? "",
         });
       }
-      setLoading(false);
-    });
+    }).catch(() => setLoadFailed(true)).finally(() => setLoading(false));
   }, [userId]);
 
   const set = <K extends keyof typeof data>(key: K, value: (typeof data)[K]) =>
@@ -370,6 +370,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
   };
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-emerald-600" /></div>;
+  if (loadFailed) return <p role="alert" className="text-center py-16 text-sm text-red-600 dark:text-red-400">We couldn't load your health profile. Reload the page to try again.</p>;
 
   return (
     <div className="space-y-6">

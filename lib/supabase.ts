@@ -84,13 +84,14 @@ export async function upsertProfile(profile: Partial<Profile> & { id: string }) 
 
 // ─── Health profile helpers ───────────────────────────────────────────────────
 
+/** Null means no profile yet; throws if it couldn't be loaded, so a form never saves blanks over it. */
 export async function getHealthProfile(userId: string): Promise<HealthProfile | null> {
   const { data, error } = await supabase
     .from('health_profiles')
     .select('*')
     .eq('user_id', userId)
-    .single()
-  if (error) return null
+    .maybeSingle()
+  if (error) throw error
   return data
 }
 
