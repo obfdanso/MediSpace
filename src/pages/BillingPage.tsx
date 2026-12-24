@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, X, Zap, Shield, Loader2, Sun, Moon, User, CreditCard, Settings } from "lucide-react";
+import { Check, X, Zap, Shield, Loader2, Sun, Moon, User, CreditCard, Settings, Bell } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
 import { useTheme } from "@/components/ThemeProvider";
-import { getHealthProfile, upsertHealthProfile, isPremium, setAiConsent, exportMyData } from "@/lib/supabase";
-import { getPlans, startCheckout, verifyPayment, deleteAccount } from "@/lib/api";
+import { getHealthProfile, upsertHealthProfile, isPremium, setAiConsent, exportMyData, getReminders, addReminder, deleteReminder } from "@/lib/supabase";
+import type { Reminder } from "@/lib/supabase";
+import { getPlans, startCheckout, verifyPayment, deleteAccount, remindersReady } from "@/lib/api";
 import HealthConsent from "@/src/components/HealthConsent";
 import type { Plan } from "@/lib/api";
 
-type Tab = "plan" | "profile" | "preferences";
+type Tab = "plan" | "profile" | "reminders" | "preferences";
 
 const CONDITIONS = [
   "Diabetes (Type 1)", "Diabetes (Type 2)", "Hypertension", "Heart Disease",
@@ -29,6 +30,14 @@ export default function BillingPage() {
   const { theme, toggleTheme } = useTheme();
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(params.get("tab") === "profile" ? "profile" : "plan");
+  const [hasReminders, setHasReminders] = useState(false);
+
+  useEffect(() => {
+    remindersReady().then((ready) => {
+      setHasReminders(ready);
+      if (ready && params.get("tab") === "reminders") setTab("reminders");
+    });
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !isLoggedIn) navigate("/auth");
@@ -69,6 +78,7 @@ export default function BillingPage() {
           {([
             { id: "plan", label: "Plan & Billing", icon: CreditCard },
             { id: "profile", label: "Health Profile", icon: User },
+            ...(hasReminders ? [{ id: "reminders", label: "Reminders", icon: Bell }] : []),
             { id: "preferences", label: "Preferences", icon: Settings },
           ] as { id: Tab; label: string; icon: React.ElementType }[]).map(({ id, label, icon: Icon }) => (
             <button
@@ -90,6 +100,7 @@ export default function BillingPage() {
 
         {tab === "plan" && <PlanTab />}
         {tab === "profile" && <ProfileForm userId={user?.id ?? null} />}
+        {tab === "reminders" && user && <RemindersTab email={user.email ?? ""} />}
         {tab === "preferences" && <PreferencesTab theme={theme} toggleTheme={toggleTheme} logout={logout} />}
       </div>
     </div>
@@ -529,6 +540,85 @@ function ProfileForm({ userId }: { userId: string | null }) {
 
 // ─── Preferences Tab ──────────────────────────────────────────────────────────
 
+function RemindersTab({ email }: { email: string }) {
+  const [reminders, setReminders] = useState<Reminder[] | null>(null);
+  const [medicine, setMedicine] = useState("");
+  const [time, setTime] = useState("08:00");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = () => getReminders().then(setReminders).catch(() => setError("We couldn't load your reminders. Please reload the page."));
+  useEffect(() => { load(); }, []);
+
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const problem = await addReminder(medicine.trim(), time);
+    setError(problem ?? "");
+    if (!problem) {
+      setMedicine("");
+      await load();
+    }
+    setBusy(false);
+  };
+
+  const remove = async (id: string) => {
+    setBusy(true);
+    const { error: failed } = await deleteReminder(id);
+    setError(failed ? "We couldn't remove the reminder. Please try again." : "");
+    if (!failed) await load();
+    setBusy(false);
+  };
+
+  return (
+    <Section title="Medicine reminders">
+      <div className="space-y-5">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          We email {email} every day at the times you choose, usually within 5 minutes. The email names your medicine.
+          Emails can be late or land in spam, so <strong>set a phone alarm too for medicines you must not miss</strong>.
+        </p>
+
+        {reminders === null ? (
+          !error && <Loader2 className="w-5 h-5 animate-spin text-emerald-600" aria-label="Loading reminders" />
+        ) : reminders.length === 0 ? (
+          <p className="text-sm text-gray-600 dark:text-gray-400">No reminders yet.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 dark:divide-gray-800">
+            {reminders.map((r) => (
+              <li key={r.id} className="flex items-center gap-4 py-3">
+                <span className="text-sm font-semibold text-gray-900 dark:text-white tabular-nums">{r.time_of_day.slice(0, 5)}</span>
+                <span className="flex-1 min-w-0 break-words text-sm text-gray-700 dark:text-gray-300">
+                  {r.medicine}
+                  {r.timezone !== Intl.DateTimeFormat().resolvedOptions().timeZone && ` (${r.timezone.replace(/_/g, " ")} time)`}
+                </span>
+                <button onClick={() => remove(r.id)} disabled={busy} aria-label={`Remove ${r.medicine} at ${r.time_of_day.slice(0, 5)}`}
+                  className="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800 transition disabled:opacity-60">
+                  <X size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <form onSubmit={add} className="flex flex-col sm:flex-row sm:items-end gap-3 border-t border-gray-100 dark:border-gray-800 pt-5">
+          <div className="flex-1">
+            <Label htmlFor="reminder-medicine">Medicine</Label>
+            <input id="reminder-medicine" value={medicine} onChange={(e) => setMedicine(e.target.value)} required maxLength={100}
+              placeholder="Metformin 500 mg, after food" className={inputCls} />
+          </div>
+          <div className="sm:w-36">
+            <Label htmlFor="reminder-time">Time</Label>
+            <input id="reminder-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} required className={inputCls} />
+          </div>
+          <button type="submit" disabled={busy || !medicine.trim()} className={`${addBtnCls} disabled:opacity-60`}>Add reminder</button>
+        </form>
+        <p className="text-xs text-gray-500 dark:text-gray-400">For a medicine you take twice a day, add it once for each time.</p>
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </div>
+    </Section>
+  );
+}
+
 function PreferencesTab({ theme, toggleTheme, logout }: {
   theme: string;
   toggleTheme: () => void;
@@ -632,7 +722,7 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Download my data</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats and payments in one file</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats, reminders and payments in one file</p>
           </div>
           <button onClick={download} disabled={busy !== null}
             className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
@@ -648,7 +738,7 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
           ) : (
             <form onSubmit={e => { e.preventDefault(); remove(); }} className="space-y-3">
               <p className="text-sm text-gray-700 dark:text-gray-300">
-                This permanently deletes your account, health profile and all chats, and ends any Premium days you have left.
+                This permanently deletes your account, health profile, reminders and all chats, and ends any Premium days you have left.
                 It can't be undone. We keep only the reference, amount and date of past payments, without your name or email.
               </p>
               <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>

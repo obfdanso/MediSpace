@@ -8,7 +8,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const U1 = '11111111-1111-4111-8111-111111111111'
 const MALARIA = `<list><document rank="0" url="https://medlineplus.gov/fever.html"><content name="title">Fever</content><content name="FullSummary">Hot.</content></document>
 <document rank="1" url="https://medlineplus.gov/malaria.html"><content name="title">&lt;span class="qt0"&gt;Malaria&lt;/span&gt;</content><content name="FullSummary">&lt;p&gt;Spread by mosquitoes&amp;#39; bites.&lt;/p&gt;</content></document></list>`
-let saved, vite, chat, prompt, sources, topics, looked, chats, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, counts, calls, groq, usage, dbDown
+let due, emails, resendDown, saved, vite, reminders, chat, prompt, sources, topics, looked, chats, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, counts, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
@@ -17,6 +17,7 @@ before(async () => {
     const url = String(input?.url ?? input), method = init.method ?? 'GET'
     if (url.includes('groq.com')) return (sent = init.body, JSON.parse(sent).stream) ? (prompted = sent, groq()) : json({ choices: [{ message: { content: JSON.stringify({ title: 'A Title', topics }) } }] })
     if (url.includes('wsearch.nlm')) return looked.push(new URL(url).searchParams.get('term')), new Response(MALARIA)
+    if (url.includes('resend.com')) return emails.push({ key: init.headers['Idempotency-Key'], ...JSON.parse(init.body) }), resendDown ? json({ message: 'quota' }, 429) : json({ id: 'e1' })
     const path = new URL(url).pathname.replace('/rest/v1/', '')
     calls.push(`${method} ${path}`)
     if (method === 'POST' && path === 'conversations') chats.push(JSON.parse(init.body))
@@ -33,6 +34,8 @@ before(async () => {
       return json(n < limit ? (counts[key] = n + 1) : null)
     }
     if (counts && path === 'daily_usage') return json(Object.entries(counts).map(([ip_address, message_count]) => ({ ip_address, message_count })))
+    if (path === 'rpc/claim_due_reminders') return json(due)
+    if (path === 'medication_reminders') return due === null ? json({ code: 'PGRST205', message: 'no table' }, 404) : json(due.map(d => ({ next_at: d.due_at })))
     if (path === 'rpc/try_use_message') return json(usage)
     if (method === 'POST' && path === 'conversations') return json({ id: 'c1' }, 201)
     if (method === 'POST' && path === 'messages') return json({ id: 'm1' }, 201)
@@ -44,10 +47,11 @@ before(async () => {
   contact = await vite.ssrLoadModule('/api/contact.ts')
   account = await vite.ssrLoadModule('/api/account.ts')
   sources = await vite.ssrLoadModule('/api/_lib/sources.ts')
+  reminders = await vite.ssrLoadModule('/api/reminders.ts')
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
-beforeEach(() => { calls = []; topics = []; looked = []; chats = []; saved = []; counts = null; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
+beforeEach(() => { calls = []; emails = []; due = []; resendDown = false; delete process.env.RESEND_API_KEY; topics = []; looked = []; chats = []; saved = []; counts = null; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
 
 const sse = (...parts) => () => new Response([...parts.map(c => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`), 'data: [DONE]\n\n'].join(''))
 const ask = async (body = {}) => {
@@ -195,6 +199,38 @@ test('deleting an account keeps payments without their owner', async () => {
   deleteFails = true
   assert.equal(await remove(), 500)
   assert.deepEqual(patches, [{ user_id: null }, { user_id: U1 }])
+})
+
+test('due reminders are emailed once and stay due when sending fails', async () => {
+  const FINISH = 'POST rpc/finish_reminders'
+  assert.equal((await reminders.POST()).status, 503)
+  process.env.RESEND_API_KEY = 'x'
+  due = [{ ids: ['r1', 'r2'], email: 'ama@example.com', due_at: '2026-12-24T08:00:00Z', time_of_day: '08:00:00', medicines: ['Metformin', '<b>Zinc</b>'] }]
+  assert.equal((await reminders.POST()).status, 200)
+  assert.equal(emails.length, 1)
+  assert.deepEqual(emails[0].to, ['ama@example.com'])
+  assert.ok(!emails[0].subject.includes('Metformin'))
+  assert.ok(emails[0].html.includes('&lt;b&gt;Zinc') && !emails[0].html.includes('<b>Zinc'))
+  assert.ok(calls.includes(FINISH))
+
+  calls = []
+  resendDown = true
+  assert.equal((await reminders.POST()).status, 500)
+  assert.ok(!calls.includes(FINISH))
+  assert.equal(emails[1].key, emails[0].key)
+})
+
+test('the reminder check says when it is not set up or running late', async () => {
+  const check = async () => { const r = await reminders.GET(); return [r.status, (await r.json()).ready] }
+  assert.deepEqual(await check(), [200, false])
+  process.env.RESEND_API_KEY = 'x'
+  assert.deepEqual(await check(), [200, true])
+  due = null
+  assert.deepEqual(await check(), [200, false])
+  due = [{ due_at: new Date(Date.now() - 10 * 60_000).toISOString() }]
+  assert.deepEqual(await check(), [200, true])
+  due = [{ due_at: new Date(Date.now() - 45 * 60_000).toISOString() }]
+  assert.deepEqual(await check(), [503, true])
 })
 
 test('age counts completed years, so a baby born last month is 0', t => {

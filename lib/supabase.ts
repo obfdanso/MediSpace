@@ -140,13 +140,15 @@ async function allRows(table: string, key: string) {
 
 /** Everything stored about the signed-in user; throws if any part can't be loaded. */
 export async function exportMyData(user: User) {
-  const [profile, healthProfile, conversations, messages, payments, dailyUsage] = await Promise.all([
+  const [profile, healthProfile, conversations, messages, payments, dailyUsage, reminders] = await Promise.all([
     allRows('profiles', 'id'),
     allRows('health_profiles', 'id'),
     allRows('conversations', 'created_at'),
     allRows('messages', 'id'),
     allRows('payments', 'reference'),
     allRows('daily_usage', 'date'),
+    // PGRST205: reminders aren't set up in the database yet
+    allRows('medication_reminders', 'id').catch(err => { if (err.code === 'PGRST205') return []; throw err }),
   ])
   return {
     exported_at: new Date().toISOString(),
@@ -161,7 +163,44 @@ export async function exportMyData(user: User) {
     })),
     payments,
     daily_usage: dailyUsage,
+    medicine_reminders: reminders,
   }
+}
+
+// ─── Medicine reminders ───────────────────────────────────────────────────────
+
+export interface Reminder {
+  id: string
+  medicine: string
+  time_of_day: string
+  timezone: string
+}
+
+export async function getReminders(): Promise<Reminder[]> {
+  const { data, error } = await supabase
+    .from('medication_reminders')
+    .select('id, medicine, time_of_day, timezone')
+    .order('time_of_day').order('medicine')
+  if (error) throw error
+  return data
+}
+
+/** Adds a daily reminder in this device's timezone. Resolves to an error message, or null when it was added. */
+export async function addReminder(medicine: string, time: string): Promise<string | null> {
+  const { error } = await supabase.from('medication_reminders').insert({
+    medicine,
+    time_of_day: time,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  })
+  if (!error) return null
+  if (error.message.includes('reminders_full')) return 'All reminder places are taken right now. Please use your phone alarm for now.'
+  if (error.message.includes('reminder_limit')) return 'You can have up to 4 reminder times a day and 20 medicines.'
+  return "We couldn't add the reminder. Please try again."
+}
+
+export async function deleteReminder(id: string) {
+  const { error } = await supabase.from('medication_reminders').delete().eq('id', id)
+  return { error }
 }
 
 // ─── Conversation helpers ─────────────────────────────────────────────────────

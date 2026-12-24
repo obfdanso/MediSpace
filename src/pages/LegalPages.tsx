@@ -107,6 +107,7 @@ export function PrivacyPage() {
       <ul>
         <li><strong>Account details:</strong> your name, email address and password (stored scrambled, never readable). If you sign in with Google, it shares your name, email address and profile picture with us instead of a password.</li>
         <li><strong>Health profile (optional):</strong> details you choose to add, such as age, conditions, allergies and medicines.</li>
+        <li><strong>Medicine reminders (optional):</strong> the medicines and times you add, and your timezone.</li>
         <li><strong>Chats:</strong> the messages you send and the replies, so you can come back to them.</li>
         <li><strong>Usage:</strong> how many messages you send each day. For visitors who aren't signed in, we keep the IP address, and a random ID in a cookie that lasts a day, to apply the free limit.</li>
         <li><strong>Payments:</strong> the payment reference, amount and date. Card and Mobile Money details go straight to Paystack; we never see or store them.</li>
@@ -128,6 +129,7 @@ export function PrivacyPage() {
         <li><strong>Groq</strong> runs the AI model. Your message and recent chat are sent to it to write each reply, with your health profile only if you agreed.</li>
         <li><strong>MedlinePlus</strong>, from the US National Library of Medicine, provides the source pages. We only send it general topics, such as "malaria", never your message or who you are.</li>
         <li><strong>Paystack</strong> processes payments.</li>
+        <li><strong>Resend</strong> delivers our emails, so it receives your email address and what the email says, including the medicines in reminders you set up.</li>
         <li><strong>Vercel</strong> hosts the website and keeps short-lived technical logs.</li>
       </ul>
       <p>Some of these services store data outside Ghana. All connections to and between them are encrypted.</p>

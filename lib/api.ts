@@ -169,6 +169,17 @@ export async function deleteAccount(): Promise<string | null> {
   }
 }
 
+// ─── Reminders ────────────────────────────────────────────────────────────────
+
+/** Whether reminder emails are set up on the server, so the tab only shows when they work. */
+export async function remindersReady(): Promise<boolean> {
+  try {
+    return (await (await fetch(`${BACKEND_URL}/api/reminders`)).json()).ready === true
+  } catch {
+    return false
+  }
+}
+
 // ─── Billing ──────────────────────────────────────────────────────────────────
 
 export interface Plan {

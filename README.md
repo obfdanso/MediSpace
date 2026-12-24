@@ -33,6 +33,8 @@ Settings (`.env.local`, never committed):
 | `SUPABASE_SECRET_KEY` | message limits and saving replies (server only) |
 | `GROQ_API_KEY` | AI replies (server only) |
 | `PAYSTACK_SECRET_KEY` | payments (server only) |
+| `RESEND_API_KEY` | medicine reminder emails (server only) |
+| `EMAIL_FROM` | optional, defaults to `MediSpace <reminders@medispace.danso.dev>` |
 
 Open the local URL printed in your terminal (usually `http://localhost:3000`) with your browser to see the result.
 
