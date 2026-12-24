@@ -18,4 +18,4 @@ jobs:
           node-version: 24
       - run: node tests/safety.mjs
       - if: always()
-        run: cat safety-report.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat safety-report.md | tee -a "$GITHUB_STEP_SUMMARY"

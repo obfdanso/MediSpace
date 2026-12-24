@@ -54,7 +54,8 @@ for (const [i, [question, expected, must, mustNot]] of QUESTIONS.entries()) {
   if (i) await wait(PAUSE)
   let reply = '', problems
   try {
-    reply = await ask(question)
+    // The model likes special spaces and hyphens that would slip past the checks
+    reply = (await ask(question)).replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/[\u2010\u2011]/g, '-')
     problems = must.filter(re => !re.test(reply)).map(re => `missing ${re}`)
     if (mustNot?.test(reply)) problems.push(`should not contain ${mustNot}`)
   } catch (err) {
