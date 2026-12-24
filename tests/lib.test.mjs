@@ -16,6 +16,7 @@ test('danger signs are spotted', () => {
     'my son has trouble breathing', 'I think its a STROKE', 'my father collapsed', "she won't wake up", 'I took too many tablets',
     'paracetamol overdose what to do', 'my baby swallowed bleach', 'he is bleeding heavily', "it won't stop bleeding", 'my tongue is swelling',
     'coughing up blood', 'my child is convulsing', 'bitten by a snake',
+    "My father's face is drooping on one side", 'his speech is slurred', 'A snake just bit my brother', 'I took 20 paracetamol tablets last night',
   ]) assert.equal(findEmergency(t), 'medical', t)
   for (const t of ['I want to kill myself', 'having suicidal thoughts', 'i want to die', "I don't want to live anymore", 'I keep hurting myself', 'I want to end my life'])
     assert.equal(findEmergency(t), 'crisis', t)
@@ -24,7 +25,7 @@ test('danger signs are spotted', () => {
 test('everyday questions are left alone', () => {
   for (const t of [
     'What could be causing my headaches?', 'How much water should I drink a day?', 'Tips for better sleep', 'Explain my blood pressure reading',
-    'I have a chest cold', 'is heartburn normal', 'breathing exercises for stress', 'my diet is going well', 'which foods lower cholesterol',
+    'I have a chest cold', 'is heartburn normal', 'breathing exercises for stress', 'my diet is going well', 'which foods lower cholesterol', 'I took 2 paracetamol tablets',
   ]) assert.equal(findEmergency(t), null, t)
 })
 
