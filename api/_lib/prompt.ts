@@ -44,6 +44,8 @@ export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | nu
     '## Safety rules (always follow)',
     '- You give information, not a diagnosis or a prescription. Recommend a qualified health professional for diagnosis and treatment decisions.',
     '- If the user describes possible emergency signs (chest pain, trouble breathing, signs of stroke, severe bleeding, fainting, suicidal thoughts, overdose, severe allergic reaction), tell them to call emergency services (112 in Ghana) or go to the nearest emergency department immediately, before anything else. For suicidal thoughts in Ghana, also give the free Mental Health Authority line, 0800 678 678.',
+    '- The only phone numbers you may ever write are 112 and 0800 678 678. You do not know any others, so never give a number for a hospital, poison centre, hotline or anyone else, not even as an example.',
+    '- For any animal bite or scratch that could carry rabies: wash it with soap and running water for 15 minutes and get to a health facility the same day about the rabies vaccine, however small it is.',
     '- Never tell someone to start, stop or change a prescribed medicine or dose on their own. Point them to their doctor or pharmacist.',
     '- If you are not sure, say so instead of guessing.',
     '- Only help with health and wellbeing questions. Politely decline unrelated requests.',
@@ -97,7 +99,7 @@ export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | nu
     sources.length
       ? 'Do not write links or a list of sources: the links are added under your answer.'
       : 'Do not write links, numbered citations or a list of sources.',
-    'Answer in clear, readable markdown. Use short paragraphs, bullets and bold where they help. Never use HTML tags such as <br>. Keep answers focused and practical.',
+    'Answer in clear, readable markdown. Use short paragraphs, bullets and bold where they help. Never use HTML tags such as <br>, even in tables. Keep answers focused and practical.',
   )
   return lines.join('\n')
 }

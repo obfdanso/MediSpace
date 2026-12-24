@@ -626,7 +626,8 @@ const MarkdownBlock = memo(function MarkdownBlock({ text }: { text: string }) {
 function Markdown({ text }: { text: string }) {
   return (
     <>
-      {splitBlocks(text).map((block, i) => (
+      {/* The AI sometimes puts <br> in tables, which would show as raw text */}
+      {splitBlocks(text.replace(/<br\s*\/?>/gi, " ")).map((block, i) => (
         <MarkdownBlock key={i} text={block} />
       ))}
     </>
