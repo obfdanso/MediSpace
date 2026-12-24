@@ -105,10 +105,10 @@ export function PrivacyPage() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><strong>Account details:</strong> your name, email address and password (stored scrambled, never readable).</li>
+        <li><strong>Account details:</strong> your name, email address and password (stored scrambled, never readable). If you sign in with Google, it shares your name, email address and profile picture with us instead of a password.</li>
         <li><strong>Health profile (optional):</strong> details you choose to add, such as age, conditions, allergies and medicines.</li>
         <li><strong>Chats:</strong> the messages you send and the replies, so you can come back to them.</li>
-        <li><strong>Usage:</strong> how many messages you send each day. For visitors who aren't signed in, we keep the IP address to apply the free limit.</li>
+        <li><strong>Usage:</strong> how many messages you send each day. For visitors who aren't signed in, we keep the IP address, and a random ID in a cookie that lasts a day, to apply the free limit.</li>
         <li><strong>Payments:</strong> the payment reference, amount and date. Card and Mobile Money details go straight to Paystack; we never see or store them.</li>
         <li><strong>Contact form:</strong> what you send us when you get in touch, and your IP address to limit spam.</li>
       </ul>

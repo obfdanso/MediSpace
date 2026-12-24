@@ -12,6 +12,16 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // without settings only sign-in and saved data fail
 export const supabase = createClient(supabaseUrl || 'https://not-configured.invalid', supabaseAnonKey || 'not-configured')
 
+/** Whether Google sign-in is switched on in Supabase, so the button only shows when it works. */
+export async function googleSignInEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: supabaseAnonKey } })
+    return (await res.json()).external?.google === true
+  } catch {
+    return false
+  }
+}
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export interface Profile {
