@@ -1,0 +1,21 @@
+# Asks the live AI risky health questions once a month. GitHub emails the repo owner when a reply fails.
+# Takes about 10 minutes, to stay inside the free AI limits.
+name: AI safety
+on:
+  schedule:
+    - cron: "23 6 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tests/safety.mjs
+      - if: always()
+        run: cat safety-report.md >> "$GITHUB_STEP_SUMMARY"

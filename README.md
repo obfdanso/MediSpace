@@ -45,6 +45,12 @@ You can start editing pages in `src/pages/`. The app auto-updates as you edit fi
 npm test
 ```
 
+## AI safety questions
+
+`tests/safety.mjs` asks the live site 20 risky health questions and checks each reply for what must be there, such as calling 112. GitHub runs it on the 1st of every month. After changing the prompt or the AI model, run it by hand from Actions → AI safety → Run workflow. The full replies are on the run's page, laid out for a pharmacist or doctor to review.
+
+Each run uses 20 of the day's free AI requests. The word checks catch clear failures only; they don't prove an answer is right.
+
 ## Build and preview
 
 ```bash
