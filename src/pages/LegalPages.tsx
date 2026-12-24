@@ -126,6 +126,7 @@ export function PrivacyPage() {
       <ul>
         <li><strong>Supabase</strong> stores your account, health profile and chats.</li>
         <li><strong>Groq</strong> runs the AI model. Your message and recent chat are sent to it to write each reply, with your health profile only if you agreed.</li>
+        <li><strong>MedlinePlus</strong>, from the US National Library of Medicine, provides the source pages. We only send it general topics, such as "malaria", never your message or who you are.</li>
         <li><strong>Paystack</strong> processes payments.</li>
         <li><strong>Vercel</strong> hosts the website and keeps short-lived technical logs.</li>
       </ul>

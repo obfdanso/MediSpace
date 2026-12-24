@@ -234,8 +234,7 @@ export default function ChatUI({
             )
           );
         },
-        // Unlock as soon as the reply is complete; a new chat's title is
-        // still being written on the server after this
+        // Unlock as soon as the reply is complete
         onDone: (done) => {
           if (!stillHere()) return;
           finish();

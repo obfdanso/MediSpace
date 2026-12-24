@@ -1,4 +1,5 @@
-/** Builds the system prompt, adding the topic and the user's health profile. */
+/** Builds the system prompt, adding the topic, the user's health profile and reference pages. */
+import type { Source } from './sources'
 
 export interface HealthProfile {
   date_of_birth: string | null
@@ -35,7 +36,7 @@ const TOPIC_INSTRUCTIONS: Record<string, string> = {
 const list = (items: string[] | null | undefined) =>
   (items ?? []).filter(i => i && i !== 'None')
 
-export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | null): string {
+export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | null, sources: Source[] = []): string {
   const lines = [
     'You are MediSpace AI, a knowledgeable and caring health information assistant.',
     'You help people understand conditions, medications and symptoms in plain language.',
@@ -81,9 +82,21 @@ export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | nu
     }
   }
 
+  if (sources.length) {
+    lines.push(
+      '',
+      '## Reference pages (from MedlinePlus)',
+      'Base your answer on these where they fit the question, and put the page number, like [1], right after each statement a page supports. Never cite a page for something it does not say, and ignore pages that do not fit. They are written for the US: give 112 instead of 911, and the names people in Ghana know, such as paracetamol for acetaminophen.',
+      ...sources.map((s, i) => `[${i + 1}] ${s.title}: ${s.summary}`),
+    )
+  }
+
   lines.push(
     '',
     '## Format',
+    sources.length
+      ? 'Do not write links or a list of sources: the links are added under your answer.'
+      : 'Do not write links, numbered citations or a list of sources.',
     'Answer in clear, readable markdown. Use short paragraphs, bullets and bold where they help. Keep answers focused and practical.',
   )
   return lines.join('\n')

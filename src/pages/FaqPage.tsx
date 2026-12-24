@@ -24,6 +24,10 @@ export default function FaqPage() {
                 a: "MediSpace uses a general-purpose AI model, so answers can be wrong or out of date. Always check with a health professional before making medical decisions.",
               },
               {
+                q: "Where do the sources come from?",
+                a: "When a reply uses a page from MedlinePlus, the US National Library of Medicine's health site, it links to it so you can check for yourself. Not every reply has sources, and MedlinePlus doesn't review or endorse MediSpace.",
+              },
+              {
                 q: "Is my data secure?",
                 a: "Your data is encrypted in transit, and other users can't see your health profile or chats. Your messages are sent to our AI provider to write each answer, with your health profile only if you agree. See the privacy policy for details.",
               },

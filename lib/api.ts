@@ -77,7 +77,7 @@ export async function sendChatMessage(params: {
     try {
       chunk = await reader.read()
     } catch (err) {
-      // The reply is already saved once "done" arrived; only the title was left
+      // The reply is already saved once "done" arrived
       if (gotDone) break
       throw err
     }

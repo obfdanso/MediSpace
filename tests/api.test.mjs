@@ -6,16 +6,21 @@ import { createServer } from 'vite'
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', GROQ_API_KEY: 'x' })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 const U1 = '11111111-1111-4111-8111-111111111111'
-let vite, chat, prompt, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, counts, calls, groq, usage, dbDown
+const MALARIA = `<list><document rank="0" url="https://medlineplus.gov/fever.html"><content name="title">Fever</content><content name="FullSummary">Hot.</content></document>
+<document rank="1" url="https://medlineplus.gov/malaria.html"><content name="title">&lt;span class="qt0"&gt;Malaria&lt;/span&gt;</content><content name="FullSummary">&lt;p&gt;Spread by mosquitoes&amp;#39; bites.&lt;/p&gt;</content></document></list>`
+let saved, vite, chat, prompt, sources, topics, looked, chats, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, counts, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input?.url ?? input), method = init.method ?? 'GET'
-    if (url.includes('groq.com')) return (sent = init.body, JSON.parse(sent).stream) ? (prompted = sent, groq()) : json({ choices: [{ message: { content: 'A Title' } }] })
+    if (url.includes('groq.com')) return (sent = init.body, JSON.parse(sent).stream) ? (prompted = sent, groq()) : json({ choices: [{ message: { content: JSON.stringify({ title: 'A Title', topics }) } }] })
+    if (url.includes('wsearch.nlm')) return looked.push(new URL(url).searchParams.get('term')), new Response(MALARIA)
     const path = new URL(url).pathname.replace('/rest/v1/', '')
     calls.push(`${method} ${path}`)
+    if (method === 'POST' && path === 'conversations') chats.push(JSON.parse(init.body))
+    if (method === 'POST' && path === 'messages') saved.push(JSON.parse(init.body))
     if (init.body && method === 'PATCH') patches.push(JSON.parse(init.body))
     if (dbDown) return json({ message: 'down' }, 400)
     if (path === '/auth/v1/user') return json({ id: U1, email: 'a@b.c', user_metadata: { ai_consent: consent } })
@@ -38,10 +43,11 @@ before(async () => {
   usageApi = await vite.ssrLoadModule('/api/usage.ts')
   contact = await vite.ssrLoadModule('/api/contact.ts')
   account = await vite.ssrLoadModule('/api/account.ts')
+  sources = await vite.ssrLoadModule('/api/_lib/sources.ts')
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
-beforeEach(() => { calls = []; counts = null; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
+beforeEach(() => { calls = []; topics = []; looked = []; chats = []; saved = []; counts = null; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
 
 const sse = (...parts) => () => new Response([...parts.map(c => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`), 'data: [DONE]\n\n'].join(''))
 const ask = async (body = {}) => {
@@ -70,6 +76,29 @@ test('an empty reply in an existing chat removes only the question', async () =>
   await ask({ conversationId: 'c1' })
   assert.ok(calls.includes('DELETE messages'))
   assert.ok(!calls.includes('DELETE conversations'))
+})
+
+test('a reply links only the pages it cited, and sends out only topics', async () => {
+  topics = ['Malaria', 'call Ama on 0244', 7]
+  groq = sse('Mosquitoes spread it 【', '1】. [2]')
+  const { text } = await ask({ message: 'My name is Ama, do I have malaria?' })
+  assert.deepEqual(looked, ['malaria'])
+  assert.ok(prompted.includes("[1] Malaria: Spread by mosquitoes' bites."))
+  assert.ok(text.includes('[1] [Malaria](https://medlineplus.gov/malaria.html)'))
+  assert.equal(chats[0].title, 'A Title')
+  assert.match(saved[1].content, /\*\*Sources:\*\* \[1\] \[Malaria\]\(\S+\) \(MedlinePlus/)
+  assert.equal(sources.withoutSources(saved[1].content), 'Mosquitoes spread it.')
+
+  groq = sse('Rest well.')
+  assert.ok(!(await ask()).text.includes('Sources:'))
+})
+
+test('a possible emergency is answered without waiting for sources', async () => {
+  topics = ['fever']
+  groq = sse('Call 112')
+  await ask({ message: 'I have chest pain' })
+  assert.deepEqual(looked, [])
+  assert.equal(chats[0].title, 'I have chest pain')
 })
 
 test("someone else's chat can't be used", async () => {

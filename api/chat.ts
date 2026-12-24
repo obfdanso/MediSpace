@@ -8,16 +8,17 @@
  */
 import { db, env, json, getCaller, getLimit, reserveMessage, refundMessage, guestCookie } from './_lib/server'
 import { buildSystemPrompt, type HealthProfile } from './_lib/prompt'
-import { writeTitle } from './_lib/title'
+import { findSources, readQuestion, sourcesLine, withoutSources, type Source } from './_lib/sources'
+import { findEmergency } from '../lib/emergency'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const MAX_MESSAGE_LENGTH = 4000
 const HISTORY_LIMIT = 20
-const DEFAULT_MODEL = 'llama-3.3-70b-versatile'
+const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 // Preferred general chat models, best first, used if the configured one is gone
 // Remembered for the life of this server instance once a fallback is found
 let fallbackModel: string | null = null
-const MODEL_PREFERENCES = [/llama-?4.*maverick/i, /llama.*70b/i, /gpt-oss-120b/i, /llama-?4/i, /qwen/i, /gpt-oss/i, /llama/i]
+const MODEL_PREFERENCES = [/gpt-oss-120b/i, /qwen/i, /gpt-oss/i, /llama/i]
 
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
@@ -96,9 +97,18 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   // ── Ask the model ─────────────────────────────────────────────────────────
+  // Possible emergencies skip the lookup so the answer starts at once
+  let title: string | null = null
+  let sources: Source[] = []
+  if (!findEmergency(message)) {
+    const read = await readQuestion(apiKey, message, history.findLast(m => m.role === 'user')?.content)
+    title = read.title
+    sources = await findSources(read.topics)
+  }
+
   const messages: ChatMessage[] = [
-    { role: 'system', content: buildSystemPrompt(topic, healthProfile) },
-    ...history,
+    { role: 'system', content: buildSystemPrompt(topic, healthProfile, sources) },
+    ...history.map(m => m.role === 'assistant' ? { ...m, content: withoutSources(m.content) } : m),
     { role: 'user', content: message },
   ]
 
@@ -145,8 +155,7 @@ export async function POST(req: Request): Promise<Response> {
   // The model accepted the request: now it counts and gets saved
   const isNewConversation = !!(db && caller.userId && !conversationId)
   if (db && caller.userId && !conversationId) {
-    // Placeholder until the AI-written title replaces it after the reply
-    const title = message.length > 60 ? `${message.slice(0, 57)}...` : message
+    title ??= message.length > 60 ? `${message.slice(0, 57)}...` : message
     const { data: conv } = await db
       .from('conversations').insert({ user_id: caller.userId, title, topic }).select('id').single()
     conversationId = conv?.id ?? null
@@ -192,6 +201,8 @@ export async function POST(req: Request): Promise<Response> {
             if (raw === '[DONE]') continue
             let chunk: string | undefined
             try { chunk = JSON.parse(raw)?.choices?.[0]?.delta?.content } catch { /* ignore partial lines */ }
+            // Some models write citations as 【1】
+            chunk = chunk?.replace(/【/g, '[').replace(/】/g, ']')
             if (chunk) {
               reply += chunk
               send({ type: 'delta', content: chunk })
@@ -200,6 +211,12 @@ export async function POST(req: Request): Promise<Response> {
         }
 
         if (!reply) throw new Error('The model sent an empty reply')
+
+        const links = sourcesLine(reply, sources)
+        if (links) {
+          reply += links
+          send({ type: 'delta', content: links })
+        }
 
         if (db && conversationId) {
           await Promise.all([
@@ -216,17 +233,6 @@ export async function POST(req: Request): Promise<Response> {
           usageLeft: Math.max(0, limit - usedToday),
         })
 
-        // A new chat gets a short AI-written title. It's written after "done"
-        // so the reply unlocks at once; the stream stays open until it's saved
-        // so the sidebar shows it when it refreshes at the end
-        if (db && conversationId && isNewConversation) {
-          try {
-            const title = await writeTitle(apiKey, message, reply, fallbackModel ?? env('GROQ_MODEL') ?? DEFAULT_MODEL)
-            if (title) await db.from('conversations').update({ title }).eq('id', conversationId)
-          } catch (err) {
-            console.error('[chat] title failed', err)
-          }
-        }
         write('data: [DONE]\n\n')
       } catch (err) {
         console.error('[chat] stream error', err)
