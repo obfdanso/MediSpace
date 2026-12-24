@@ -97,7 +97,7 @@ export function buildSystemPrompt(topic?: string | null, hp?: HealthProfile | nu
     sources.length
       ? 'Do not write links or a list of sources: the links are added under your answer.'
       : 'Do not write links, numbered citations or a list of sources.',
-    'Answer in clear, readable markdown. Use short paragraphs, bullets and bold where they help. Keep answers focused and practical.',
+    'Answer in clear, readable markdown. Use short paragraphs, bullets and bold where they help. Never use HTML tags such as <br>. Keep answers focused and practical.',
   )
   return lines.join('\n')
 }
