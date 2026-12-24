@@ -33,10 +33,15 @@ const LIMITS: Record<Tier, number> = {
 
 export const getLimit = (tier: Tier) => LIMITS[tier]
 
-export function json(body: unknown, status = 200) {
+// Guests are counted per browser, so people sharing a connection don't use up
+// each other's messages. This cap per connection stops anyone clearing
+// cookies for endless free messages
+const CONNECTION_LIMIT = limitFromEnv('RATE_LIMIT_CONNECTION', 30)
+
+export function json(body: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
   })
 }
 
@@ -47,13 +52,20 @@ export interface Caller {
   ip: string
   /** Agreed to have their health profile sent to the AI provider */
   aiConsent?: boolean
+  /** Random ID from this browser's cookie; only for people who aren't signed in */
+  guestId?: string
 }
+
+/** Remembers a guest's browser for a day, so their messages can be counted. */
+export const guestCookie = ({ guestId }: Caller): Record<string, string> =>
+  guestId ? { 'Set-Cookie': `ms_guest=${guestId}; Path=/api; Max-Age=86400; HttpOnly; Secure; SameSite=Lax` } : {}
 
 /** Works out who sent the request from the Supabase access token, if any. */
 export async function getCaller(req: Request): Promise<Caller> {
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'
   const auth = req.headers.get('authorization')
-  const anonymous: Caller = { userId: null, email: null, tier: 'anonymous', ip }
+  const guestId = req.headers.get('cookie')?.match(/(?:^|;\s*)ms_guest=([0-9a-f-]{36})(?:;|$)/)?.[1] ?? crypto.randomUUID()
+  const anonymous: Caller = { userId: null, email: null, tier: 'anonymous', ip, guestId }
   if (!db || !auth?.startsWith('Bearer ')) return anonymous
 
   const { data, error } = await db.auth.getUser(auth.slice(7))
@@ -72,17 +84,33 @@ export async function getCaller(req: Request): Promise<Caller> {
 }
 
 const today = () => new Date().toISOString().slice(0, 10)
+// Guests share the ip_address column, under a prefix no real address has
+const guestKey = (caller: Caller) => `guest:${caller.guestId}`
+
+async function claim(userId: string | null, ip: string, limit: number): Promise<number | null> {
+  const { data, error } = await db!.rpc('try_use_message', { p_user_id: userId, p_ip: ip, p_date: today(), p_limit: limit })
+  if (error) throw error
+  return typeof data === 'number' ? data : null
+}
+
+async function refund(userId: string | null, ip: string) {
+  await db?.rpc('refund_message', { p_user_id: userId, p_ip: ip, p_date: today() })
+}
 
 /** Messages used today, read-only (the browser can't query daily_usage itself). */
 export async function getTodayUsage(caller: Caller): Promise<number> {
   if (!db) return 0
-  let query = db.from('daily_usage').select('message_count').eq('date', today())
-  query = caller.userId
+  const query = db.from('daily_usage').select('ip_address, message_count').eq('date', today())
+  const { data, error } = await (caller.userId
     ? query.eq('user_id', caller.userId)
-    : query.eq('ip_address', caller.ip).is('user_id', null)
-  const { data, error } = await query.maybeSingle()
+    : query.in('ip_address', [caller.ip, guestKey(caller)]).is('user_id', null))
   if (error) throw error
-  return data?.message_count ?? 0
+  if (caller.userId) return data[0]?.message_count ?? 0
+
+  const count = (key: string) => data.find(row => row.ip_address === key)?.message_count ?? 0
+  // When the connection has fewer messages left than the guest, that's what counts
+  const connectionLeft = Math.max(0, CONNECTION_LIMIT - count(caller.ip))
+  return Math.max(count(guestKey(caller)), getLimit('anonymous') - connectionLeft)
 }
 
 /**
@@ -91,15 +119,17 @@ export async function getTodayUsage(caller: Caller): Promise<number> {
  */
 export async function reserveMessage(caller: Caller, limit: number): Promise<number | null> {
   if (!db) return 1 // no database configured: limits can't be tracked
-  const { data, error } = await db.rpc('try_use_message', {
-    p_user_id: caller.userId, p_ip: caller.ip, p_date: today(), p_limit: limit,
-  })
-  if (error) throw error
-  return typeof data === 'number' ? data : null
+  if (!caller.guestId) return claim(caller.userId, caller.ip, limit)
+
+  // The connection first, so made-up guest IDs can't fill the table with rows
+  if ((await claim(null, caller.ip, CONNECTION_LIMIT)) === null) return null
+  const count = await claim(null, guestKey(caller), limit)
+  if (count === null) await refund(null, caller.ip)
+  return count
 }
 
 /** Hands back a claimed message when the AI call fails. */
 export async function refundMessage(caller: Caller) {
-  if (!db) return
-  await db.rpc('refund_message', { p_user_id: caller.userId, p_ip: caller.ip, p_date: today() })
+  await refund(caller.userId, caller.ip)
+  if (caller.guestId) await refund(null, guestKey(caller))
 }

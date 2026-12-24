@@ -317,7 +317,7 @@ export default function ChatUI({
         <div className="mb-2 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-100 dark:bg-stone-800/60 px-4 py-3 text-sm text-stone-600 dark:text-stone-300">
           <span className="flex items-center gap-2">
             <Lock size={15} className="text-emerald-600 dark:text-emerald-400" />
-            You've used your {allowance} free messages
+            No free messages left today
           </span>
           <button
             onClick={() => navigate("/auth")}

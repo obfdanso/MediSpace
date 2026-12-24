@@ -6,7 +6,7 @@
  *   data: [DONE]
  * Signed-in users get their conversation saved; everyone gets a daily limit.
  */
-import { db, env, json, getCaller, getLimit, reserveMessage, refundMessage } from './_lib/server'
+import { db, env, json, getCaller, getLimit, reserveMessage, refundMessage, guestCookie } from './_lib/server'
 import { buildSystemPrompt, type HealthProfile } from './_lib/prompt'
 import { writeTitle } from './_lib/title'
 
@@ -253,6 +253,7 @@ export async function POST(req: Request): Promise<Response> {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
+      ...guestCookie(caller),
     },
   })
 }

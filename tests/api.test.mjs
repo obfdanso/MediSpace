@@ -6,7 +6,7 @@ import { createServer } from 'vite'
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', GROQ_API_KEY: 'x' })
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 const U1 = '11111111-1111-4111-8111-111111111111'
-let vite, chat, prompt, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, calls, groq, usage, dbDown
+let vite, chat, prompt, usageApi, contact, account, consent, sent, prompted, patches, payments, deleteFails, counts, calls, groq, usage, dbDown
 const realFetch = globalThis.fetch
 
 before(async () => {
@@ -22,6 +22,12 @@ before(async () => {
     if (path === '/auth/v1/admin/users/' + U1) return deleteFails ? json({ message: 'no' }, 500) : json({})
     if (path === 'payments') return payments.clone()
     if (path === 'health_profiles') return json([{ allergies: ['Penicillin'] }])
+    if (counts && path.startsWith('rpc/')) { // a small stand-in for the database's counting
+      const { p_ip: key, p_limit: limit } = JSON.parse(init.body), n = counts[key] ?? 0
+      if (path === 'rpc/refund_message') { counts[key] = Math.max(0, n - 1); return json(null) }
+      return json(n < limit ? (counts[key] = n + 1) : null)
+    }
+    if (counts && path === 'daily_usage') return json(Object.entries(counts).map(([ip_address, message_count]) => ({ ip_address, message_count })))
     if (path === 'rpc/try_use_message') return json(usage)
     if (method === 'POST' && path === 'conversations') return json({ id: 'c1' }, 201)
     if (method === 'POST' && path === 'messages') return json({ id: 'm1' }, 201)
@@ -35,7 +41,7 @@ before(async () => {
   prompt = await vite.ssrLoadModule('/api/_lib/prompt.ts')
 })
 after(async () => { globalThis.fetch = realFetch; await vite.close() })
-beforeEach(() => { calls = []; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
+beforeEach(() => { calls = []; counts = null; patches = []; usage = 1; dbDown = false; consent = undefined; deleteFails = false; payments = json([{ reference: 'ms_1' }]) })
 
 const sse = (...parts) => () => new Response([...parts.map(c => `data: ${JSON.stringify({ choices: [{ delta: { content: c } }] })}\n\n`), 'data: [DONE]\n\n'].join(''))
 const ask = async (body = {}) => {
@@ -75,6 +81,37 @@ test('the daily limit is enforced', async () => {
   usage = null
   groq = () => assert.fail('must not reach the AI')
   assert.equal((await ask()).status, 429)
+})
+
+test('guests sharing a connection each get their own free messages', async () => {
+  counts = {}
+  groq = sse('ok')
+  const guest = id => `ms_guest=${id.repeat(8)}-0000-4000-8000-000000000000`
+  const req = (path, init, cookie) => new Request('https://site.test' + path, { ...init, headers: { 'x-forwarded-for': '1.2.3.4', ...(cookie && { cookie }) } })
+  const say = async cookie => { const res = await chat.POST(req('/api/chat', { method: 'POST', body: '{"message":"hi"}' }, cookie)); await res.text(); return res }
+  const left = async cookie => (await (await usageApi.GET(req('/api/usage', {}, cookie))).json()).usageLeft
+
+  for (let i = 0; i < 3; i++) assert.equal((await say(guest('a'))).status, 200)
+  assert.equal((await say(guest('a'))).status, 429)
+  assert.equal(counts['1.2.3.4'], 3) // the refused message isn't held against the others
+  assert.equal(await left(guest('a')), 0)
+  assert.equal(await left(guest('b')), 3)
+  const res = await say(guest('b'))
+  assert.equal(res.status, 200)
+  assert.ok(res.headers.get('set-cookie').startsWith(guest('b')))
+
+  // A failed reply hands the message back on both counts
+  groq = sse()
+  await say(guest('b'))
+  assert.equal(await left(guest('b')), 2)
+  assert.equal(counts['1.2.3.4'], 4)
+
+  // Throwing the cookie away each time still stops at the connection's cap
+  groq = sse('ok')
+  let sent = 0
+  while (sent < 40 && (await say()).status === 200) sent++
+  assert.equal(sent, 26)
+  assert.equal(await left(guest('b')), 0)
 })
 
 test('the usage check reports a database that is down', async () => {
