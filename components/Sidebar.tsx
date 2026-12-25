@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Search, Trash2, CreditCard, Zap, LogOut, Home, Sun, Moon, ChevronsUpDown, LogIn } from 'lucide-react'
+import { Plus, Search, Trash2, CreditCard, Zap, LogOut, Home, Sun, Moon, ChevronsUpDown, LogIn, NotebookPen } from 'lucide-react'
 import { useAuth } from './AuthContext'
 import { useTheme } from './ThemeProvider'
-import { getConversations, deleteConversation, isPremium, type Conversation } from '@/lib/supabase'
+import { getConversations, deleteConversation, isPremium, symptomsReady, type Conversation } from '@/lib/supabase'
 
 interface ChatSidebarProps {
   activeConversationId: string | null
@@ -68,6 +68,11 @@ export default function ChatSidebar({
   const [loadFailed, setLoadFailed] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [hasDiary, setHasDiary] = useState(false)
+  useEffect(() => {
+    if (isLoggedIn) symptomsReady().then(setHasDiary)
+    else setHasDiary(false)
+  }, [isLoggedIn])
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -204,6 +209,16 @@ export default function ChatSidebar({
             </span>
             {isOpen && 'New chat'}
           </button>
+          {hasDiary && (
+            <button
+              onClick={() => navigate('/symptoms')}
+              title="Symptom diary"
+              className={`w-full flex items-center gap-2.5 rounded-lg p-1.5 text-sm font-medium text-stone-800 dark:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition ${isOpen ? '' : 'justify-center'}`}
+            >
+              <span className="h-7 w-7 flex items-center justify-center flex-shrink-0"><NotebookPen size={17} /></span>
+              {isOpen && 'Symptom diary'}
+            </button>
+          )}
         </div>
 
         {/* Search */}

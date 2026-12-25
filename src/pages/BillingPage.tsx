@@ -722,7 +722,7 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Download my data</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats, reminders and payments in one file</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats, reminders, symptom diary and payments in one file</p>
           </div>
           <button onClick={download} disabled={busy !== null}
             className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
@@ -738,7 +738,7 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
           ) : (
             <form onSubmit={e => { e.preventDefault(); remove(); }} className="space-y-3">
               <p className="text-sm text-gray-700 dark:text-gray-300">
-                This permanently deletes your account, health profile, reminders and all chats, and ends any Premium days you have left.
+                This permanently deletes your account, health profile, reminders, symptom diary and all chats, and ends any Premium days you have left.
                 It can't be undone. We keep only the reference, amount and date of past payments, without your name or email.
               </p>
               <Label htmlFor="confirm-delete">Type DELETE to confirm</Label>

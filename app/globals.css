@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+/* Printed pages always use the light colours, so dark mode doesn't print pale text */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
   /* Slightly darker than Tailwind's, so white text on it is readable (WCAG AA) */

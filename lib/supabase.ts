@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { User } from '@supabase/supabase-js'
+import type { SymptomLog } from './symptoms'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
@@ -138,17 +139,23 @@ async function allRows(table: string, key: string) {
   }
 }
 
+/** PGRST205: that table isn't set up in the database yet. */
+const noneIfMissing = (err: { code?: string }) => {
+  if (err.code === 'PGRST205') return []
+  throw err
+}
+
 /** Everything stored about the signed-in user; throws if any part can't be loaded. */
 export async function exportMyData(user: User) {
-  const [profile, healthProfile, conversations, messages, payments, dailyUsage, reminders] = await Promise.all([
+  const [profile, healthProfile, conversations, messages, payments, dailyUsage, reminders, symptoms] = await Promise.all([
     allRows('profiles', 'id'),
     allRows('health_profiles', 'id'),
     allRows('conversations', 'created_at'),
     allRows('messages', 'id'),
     allRows('payments', 'reference'),
     allRows('daily_usage', 'date'),
-    // PGRST205: reminders aren't set up in the database yet
-    allRows('medication_reminders', 'id').catch(err => { if (err.code === 'PGRST205') return []; throw err }),
+    allRows('medication_reminders', 'id').catch(noneIfMissing),
+    allRows('symptom_logs', 'id').catch(noneIfMissing),
   ])
   return {
     exported_at: new Date().toISOString(),
@@ -164,6 +171,7 @@ export async function exportMyData(user: User) {
     payments,
     daily_usage: dailyUsage,
     medicine_reminders: reminders,
+    symptom_diary: symptoms,
   }
 }
 
@@ -201,6 +209,33 @@ export async function addReminder(medicine: string, time: string): Promise<strin
 export async function deleteReminder(id: string) {
   const { error } = await supabase.from('medication_reminders').delete().eq('id', id)
   return { error }
+}
+
+// ─── Symptom diary ────────────────────────────────────────────────────────────
+
+/** Whether the diary is set up in the database, so its link only shows when it works. */
+export async function symptomsReady(): Promise<boolean> {
+  const { error } = await supabase.from('symptom_logs').select('id').limit(1)
+  return !error
+}
+
+/** The last so many days, newest first; throws if they couldn't be loaded. */
+export async function getSymptoms(days: number): Promise<SymptomLog[]> {
+  const { data, error } = await supabase
+    .from('symptom_logs')
+    .select('id, symptom, severity, note, happened_at')
+    .gte('happened_at', new Date(Date.now() - days * 86_400_000).toISOString())
+    .order('happened_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function addSymptom(log: Omit<SymptomLog, 'id'>) {
+  return (await supabase.from('symptom_logs').insert(log)).error
+}
+
+export async function deleteSymptom(id: string) {
+  return (await supabase.from('symptom_logs').delete().eq('id', id)).error
 }
 
 // ─── Conversation helpers ─────────────────────────────────────────────────────

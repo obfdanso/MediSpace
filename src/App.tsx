@@ -14,6 +14,7 @@ const SafetyPage = lazy(() => import("./pages/SafetyPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
+const SymptomsPage = lazy(() => import("./pages/SymptomsPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 // Pages load only when opened, so the first visit downloads less
@@ -88,6 +89,7 @@ const TITLES: Record<string, string> = {
   "/faq": "FAQ",
   "/safety": "Safety & Privacy",
   "/billing": "Plans & Billing",
+  "/symptoms": "Symptom diary",
   "/terms": "Terms of Service",
   "/privacy": "Privacy Policy",
   "/refunds": "Refund Policy",
@@ -120,6 +122,7 @@ function AppRoutes() {
       <Route path="/safety" element={<SafetyPage />} />
       <Route path="/services" element={<Navigate to="/features" replace />} />
       <Route path="/billing" element={<BillingPage />} />
+      <Route path="/symptoms" element={<SymptomsPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/refunds" element={<RefundPage />} />

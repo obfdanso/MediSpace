@@ -108,6 +108,7 @@ export function PrivacyPage() {
         <li><strong>Account details:</strong> your name, email address and password (stored scrambled, never readable). If you sign in with Google, it shares your name, email address and profile picture with us instead of a password.</li>
         <li><strong>Health profile (optional):</strong> details you choose to add, such as age, conditions, allergies and medicines.</li>
         <li><strong>Medicine reminders (optional):</strong> the medicines and times you add, and your timezone.</li>
+        <li><strong>Symptom diary (optional):</strong> the symptoms, how bad they were, times and notes you record. We don't send it to the AI.</li>
         <li><strong>Chats:</strong> the messages you send and the replies, so you can come back to them.</li>
         <li><strong>Usage:</strong> how many messages you send each day. For visitors who aren't signed in, we keep the IP address, and a random ID in a cookie that lasts a day, to apply the free limit.</li>
         <li><strong>Payments:</strong> the payment reference, amount and date. Card and Mobile Money details go straight to Paystack; we never see or store them.</li>
@@ -125,7 +126,7 @@ export function PrivacyPage() {
       <h2>Who else handles it</h2>
       <p>{SITE_NAME} relies on a few services to work. Each only gets what it needs:</p>
       <ul>
-        <li><strong>Supabase</strong> stores your account, health profile and chats.</li>
+        <li><strong>Supabase</strong> stores your account, health profile, chats, reminders and symptom diary.</li>
         <li><strong>Groq</strong> runs the AI model. Your message and recent chat are sent to it to write each reply, with your health profile only if you agreed.</li>
         <li><strong>MedlinePlus</strong>, from the US National Library of Medicine, provides the source pages. We only send it general topics, such as "malaria", never your message or who you are.</li>
         <li><strong>Paystack</strong> processes payments.</li>
@@ -136,7 +137,7 @@ export function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your account, health profile and chats until you delete them or your account. When you delete your account, we keep only
+        We keep your account, health profile, chats, reminders and symptom diary until you delete them or your account. When you delete your account, we keep only
         the reference, amount and date of past payments for our financial records, without your name or email. Paystack
         keeps its own record of payments. Daily usage counts are only needed for the day they cover.
       </p>
