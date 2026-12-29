@@ -216,10 +216,9 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="flex flex-col items-center justify-center"
+            className="flex items-center justify-center"
           >
             <img src="/preview-diary.jpg" alt="A sample symptom diary summary for a doctor, listing conditions, allergies, medicines and recorded symptoms" width={1044} height={1224} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
-            <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">Example with made-up details</p>
           </motion.div>
         </div>
 
@@ -229,10 +228,9 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="flex flex-col items-center justify-center"
+            className="flex items-center justify-center"
           >
             <img src="/preview-chat.jpg" alt="A sample chat where MediSpace explains that amoxicillin is not suitable for someone allergic to penicillin" width={1440} height={1140} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
-            <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">Example with made-up details</p>
           </motion.div>
           <motion.div
             variants={fadeUp}
