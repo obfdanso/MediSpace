@@ -167,6 +167,19 @@ test('a long chat sends only the newest messages that fit', async () => {
   assert.deepEqual(JSON.parse(prompted).messages.slice(1).map(m => m.content[0]), ['c', 'd', 'h'])
 })
 
+test('a reply that hits its length limit says so', async () => {
+  groq = () => new Response('data: {"choices":[{"delta":{"content":"Take one"},"finish_reason":"length"}]}\n\n')
+  await ask()
+  assert.match(saved[1].content, /^Take one\n\n\*This answer reached its length limit/)
+})
+
+test('a stalled reply is given up on, refunded and removed', async t => {
+  t.mock.method(AbortSignal, 'timeout', () => AbortSignal.abort())
+  groq = () => new Response(new ReadableStream({ start: c => c.error(new Error('timed out')) }))
+  assert.match((await ask()).text, /"type":"error"/)
+  assert.ok(calls.includes('POST rpc/refund_message') && calls.includes('DELETE conversations'))
+})
+
 test('the usage check reports a database that is down', async () => {
   const get = () => usageApi.GET(new Request('https://site.test/api/usage'))
   assert.equal((await get()).status, 200)

@@ -25,6 +25,8 @@ const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 let fallbackModel: string | null = null
 const MODEL_PREFERENCES = [/gpt-oss-120b/i, /qwen/i, /gpt-oss/i, /llama/i]
 
+const CUT_SHORT = '\n\n*This answer reached its length limit and stops early. Ask me to continue for the rest.*'
+
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
 export async function POST(req: Request): Promise<Response> {
@@ -193,6 +195,7 @@ export async function POST(req: Request): Promise<Response> {
       const send = (data: unknown) => write(`data: ${JSON.stringify(data)}\n\n`)
       let reply = ''
       let buffer = ''
+      let cutShort = false
 
       try {
         while (true) {
@@ -207,7 +210,11 @@ export async function POST(req: Request): Promise<Response> {
             const raw = line.slice(6).trim()
             if (raw === '[DONE]') continue
             let chunk: string | undefined
-            try { chunk = JSON.parse(raw)?.choices?.[0]?.delta?.content } catch { /* ignore partial lines */ }
+            try {
+              const choice = JSON.parse(raw)?.choices?.[0]
+              chunk = choice?.delta?.content
+              if (choice?.finish_reason === 'length') cutShort = true
+            } catch { /* ignore partial lines */ }
             // Some models write citations as 【1】
             chunk = chunk?.replace(/【/g, '[').replace(/】/g, ']')
             if (chunk) {
@@ -219,10 +226,10 @@ export async function POST(req: Request): Promise<Response> {
 
         if (!reply) throw new Error('The model sent an empty reply')
 
-        const links = sourcesLine(reply, sources)
-        if (links) {
-          reply += links
-          send({ type: 'delta', content: links })
+        const ending = (cutShort ? CUT_SHORT : '') + sourcesLine(reply, sources)
+        if (ending) {
+          reply += ending
+          send({ type: 'delta', content: ending })
         }
 
         if (db && conversationId) {
@@ -293,6 +300,8 @@ function askGroq(apiKey: string, model: string, messages: ChatMessage[]) {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model, messages, stream: true, temperature: 0.4, max_completion_tokens: 1500 }),
+    // Covers the whole reply, and ends before Vercel stops this function at 60 seconds
+    signal: AbortSignal.timeout(45_000),
   })
 }
 
