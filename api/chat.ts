@@ -45,7 +45,7 @@ export async function POST(req: Request): Promise<Response> {
   if (message.length > MAX_MESSAGE_LENGTH) {
     return json({ error: `Messages can be up to ${MAX_MESSAGE_LENGTH} characters.` }, 400)
   }
-  const topic = typeof body.topic === 'string' ? body.topic.slice(0, 100) : null
+  let topic = typeof body.topic === 'string' ? body.topic.slice(0, 100) : null
   const requestedConversation = typeof body.conversationId === 'string' ? body.conversationId : null
 
   // ── Who is asking, and do they have messages left today ───────────────────
@@ -80,12 +80,13 @@ export async function POST(req: Request): Promise<Response> {
   if (db && caller.userId) {
     if (requestedConversation) {
       const { data: conv } = await db
-        .from('conversations').select('id, user_id').eq('id', requestedConversation).maybeSingle()
+        .from('conversations').select('id, user_id, topic').eq('id', requestedConversation).maybeSingle()
       if (!conv || conv.user_id !== caller.userId) {
         await refundMessage(caller)
         return json({ error: 'Conversation not found.' }, 403)
       }
       conversationId = conv.id
+      topic = conv.topic // the one it was started with
 
       const { data: msgs } = await db
         .from('messages').select('role, content')
