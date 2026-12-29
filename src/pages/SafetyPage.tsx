@@ -21,7 +21,7 @@ export default function SafetyPage() {
             <ul className="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-300">
               <li>All connections are encrypted (HTTPS), from your device to us and from us to the services we use</li>
               <li>Only you can see your health profile and saved chats from your account</li>
-              <li>To write replies, your message and health profile are sent to our AI provider, Groq</li>
+              <li>To write replies, your messages are sent to our AI provider, Groq, with your health profile only if you agree</li>
               <li>Your account and chats are stored with Supabase, and payments are handled by Paystack, so we never see your card or Mobile Money details</li>
               <li>We don't sell your data or use it for advertising</li>
               <li>You can download your data or delete your account at any time in Settings</li>
