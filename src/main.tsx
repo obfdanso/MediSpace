@@ -7,11 +7,12 @@ import App from "./App";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import "../app/globals.css";
 
-// After a new deploy, old page files disappear; reload once to fetch the new ones
+// After a new deploy, old page files disappear; reload to fetch the new ones,
+// but not twice in a minute, in case the file is really missing
 window.addEventListener("vite:preloadError", () => {
   try {
-    if (sessionStorage.getItem("reloaded-for-update")) return;
-    sessionStorage.setItem("reloaded-for-update", "1");
+    if (Date.now() - Number(sessionStorage.getItem("reloaded-for-update")) < 60_000) return;
+    sessionStorage.setItem("reloaded-for-update", String(Date.now()));
   } catch {}
   window.location.reload();
 });
