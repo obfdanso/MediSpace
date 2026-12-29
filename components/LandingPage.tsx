@@ -11,7 +11,6 @@ import {
   Pill,
   ShieldAlert,
   Sparkles,
-  History,
 } from "lucide-react";
 import Footer from './Footer'
 
@@ -189,6 +188,7 @@ export default function LandingPage() {
               {[
                 { title: 'Conditions and Allergies', desc: 'So answers can point out what may not suit you' },
                 { title: 'Current Medicines', desc: 'So possible clashes can be flagged for your pharmacist' },
+                { title: 'Symptom Diary', desc: 'Record how you feel and print a summary for your doctor' },
                 { title: 'Private', desc: "Other users can't see your profile or chats" },
               ].map((item, i) => (
                 <motion.div
@@ -216,11 +216,10 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-900/30 dark:to-cyan-900/30 rounded-3xl p-8 md:p-16 flex items-center justify-center min-h-[240px] md:min-h-[400px]"
+            className="flex flex-col items-center justify-center"
           >
-            <svg className="w-32 h-32 text-blue-400 dark:text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+            <img src="/preview-diary.jpg" alt="A sample symptom diary summary for a doctor, listing conditions, allergies, medicines and recorded symptoms" width={1044} height={1224} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
+            <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">Example with made-up details</p>
           </motion.div>
         </div>
 
@@ -230,9 +229,10 @@ export default function LandingPage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
-            className="bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 rounded-3xl p-8 md:p-16 flex items-center justify-center min-h-[240px] md:min-h-[400px]"
+            className="flex flex-col items-center justify-center"
           >
-            <History className="w-32 h-32 text-purple-400 dark:text-purple-600" strokeWidth={1.5} aria-hidden="true" />
+            <img src="/preview-chat.jpg" alt="A sample chat where MediSpace explains that amoxicillin is not suitable for someone allergic to penicillin" width={1440} height={1140} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
+            <p className="mt-3 text-xs text-gray-600 dark:text-gray-400">Example with made-up details</p>
           </motion.div>
           <motion.div
             variants={fadeUp}
