@@ -34,6 +34,16 @@ export default function AboutPage() {
               and how we handle your data on the{" "}
               <Link to="/safety" className="text-emerald-600 dark:text-emerald-400 underline">safety and privacy</Link> page.
             </p>
+            <h2 className="pt-2 text-xl font-semibold text-gray-900 dark:text-white">Who makes it</h2>
+            <p>
+              MediSpace is designed and built by Danso, a developer in Ghana. It is not run by a hospital or clinic.
+            </p>
+            <h2 className="pt-2 text-xl font-semibold text-gray-900 dark:text-white">How we check it</h2>
+            <p>
+              Every month we ask the live AI 20 risky health questions, such as chest pain, overdose and snake bites,
+              and check automatically that the replies include the right safety advice. This catches clear mistakes,
+              but it can't prove every answer is right.
+            </p>
             <p>
               Questions, feedback or partnership ideas? Email{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="text-emerald-600 dark:text-emerald-400 underline">{SUPPORT_EMAIL}</a>.
