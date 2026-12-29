@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import AuroraShaders from "@/components/ui/aurora";
 
 export default function SafetyPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950 relative isolate">
+    <div className="min-h-screen bg-white dark:bg-gray-950 relative isolate flex flex-col">
       <div className="fixed inset-0 -z-10">
         <AuroraShaders />
       </div>
       <Navbar />
-      <div role="main" className="pt-32 pb-16 px-4 sm:px-6 lg:px-8">
+      <div role="main" className="flex-1 pt-32 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-6">
             Safety & Privacy
@@ -34,6 +35,7 @@ export default function SafetyPage() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }
