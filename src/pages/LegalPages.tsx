@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { SITE_NAME, SUPPORT_EMAIL } from "@/lib/site";
 
-const UPDATED = "23 December 2026";
+const UPDATED = "29 December 2026";
 
 function Email() {
   return (
@@ -139,7 +139,7 @@ export function PrivacyPage() {
       <p>
         We keep your account, health profile, chats, reminders and symptom diary until you delete them or your account. When you delete your account, we keep only
         the reference, amount and date of past payments for our financial records, without your name or email. Paystack
-        keeps its own record of payments. Daily usage counts are only needed for the day they cover.
+        keeps its own record of payments. Visitors' IP addresses and random IDs are deleted the night after they are used. Your own daily message counts stay until you delete your account.
       </p>
 
       <h2>Your rights</h2>

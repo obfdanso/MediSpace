@@ -288,6 +288,13 @@ grant execute on function public.credit_premium(text, uuid, integer, text, integ
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
 
+-- ─── Visitor addresses ───────────────────────────────────────────────────────
+-- Visitors' IP addresses and random IDs are only needed for the day they were counted.
+-- Runs every night at 00:30 UTC. Signed-in counts stay: refunds depend on them.
+select cron.schedule('delete-visitor-addresses', '30 0 * * *', $$
+  delete from public.daily_usage where user_id is null and date < (now() at time zone 'utc')::date;
+$$);
+
 -- ─── Medicine reminders ──────────────────────────────────────────────────────
 -- One row per medicine and time of day. People add and delete their own;
 -- next_at is worked out here and only the server moves it on.
