@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
         <p className="text-gray-600 dark:text-gray-400 mb-6">
           This reset link has expired or was already used. Request a new one from the sign-in page.
         </p>
-        <Link to="/auth" className="inline-block px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium">
+        <Link to="/auth" className="btn inline-block px-5 py-2.5">
           Back to sign in
         </Link>
       </div>
@@ -61,7 +61,7 @@ export default function ResetPasswordPage() {
           <label htmlFor="reset-2" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Confirm new password</label>
           <input id="reset-2" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Re-enter your new password" className={input} />
         </div>
-        <button type="submit" disabled={saving} className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold transition">
+        <button type="submit" disabled={saving} className="btn w-full py-3">
           {saving ? 'Saving...' : 'Set new password'}
         </button>
       </form>

@@ -125,7 +125,7 @@ export default function SymptomsPage() {
               <label htmlFor="note" className={label}>Note <span className="font-normal">(optional)</span></label>
               <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} placeholder="What you were doing, what helped" className={input} />
             </div>
-            <button type="submit" disabled={busy || !symptom.trim()} className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition disabled:opacity-60">
+            <button type="submit" disabled={busy || !symptom.trim()} className="btn px-5 py-2.5 text-sm">
               Save
             </button>
             <p className="text-xs text-gray-600 dark:text-gray-400">Nobody watches this diary. If something is serious or getting worse, see a doctor or call 112.</p>
@@ -141,7 +141,7 @@ export default function SymptomsPage() {
               </select>
             </div>
             <button onClick={() => window.print()} disabled={!logs?.length}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition disabled:opacity-60">
+              className="btn flex items-center gap-2 px-5 py-2.5 text-sm">
               <Printer size={16} aria-hidden /> Print or save as PDF
             </button>
           </div>

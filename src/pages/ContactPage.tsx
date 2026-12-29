@@ -107,7 +107,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold disabled:opacity-60"
+                className="btn w-full px-6 py-3"
               >
                 {sending ? "Sending..." : "Send Message"}
               </button>

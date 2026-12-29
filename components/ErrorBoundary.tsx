@@ -24,13 +24,13 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => window.location.reload()}
-              className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium"
+              className="btn px-5 py-2.5"
             >
               Reload page
             </button>
             <a
               href="/"
-              className="px-5 py-2.5 rounded-lg border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-900 font-medium"
+              className="btn px-5 py-2.5"
             >
               Go home
             </a>

@@ -334,7 +334,7 @@ export default function ChatUI({
           </span>
           <button
             onClick={() => navigate("/auth")}
-            className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 rounded-full transition"
+            className="btn text-xs px-4 py-1.5"
           >
             Sign in to continue
           </button>
@@ -379,7 +379,7 @@ export default function ChatUI({
           <button
             onClick={() => handleSend()}
             disabled={!input.trim() || isLocked || isStreaming}
-            className="h-8 w-8 flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:bg-stone-200 disabled:text-stone-400 dark:disabled:bg-stone-700 dark:disabled:text-stone-500 disabled:cursor-not-allowed flex-shrink-0"
+            className="btn h-8 w-8 flex items-center justify-center flex-shrink-0"
             aria-label="Send message"
           >
             {isStreaming ? <Loader2 size={16} className="animate-spin" /> : <ArrowUp size={18} strokeWidth={2.5} />}
@@ -428,7 +428,7 @@ export default function ChatUI({
               </span>
               <button
                 onClick={() => navigate("/auth")}
-                className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-lg transition"
+                className="btn text-xs px-3.5 py-1.5"
               >
                 Sign in
               </button>

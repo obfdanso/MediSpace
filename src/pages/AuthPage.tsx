@@ -120,7 +120,7 @@ export default function AuthPage() {
             </p>
             <button
               onClick={() => { setSignupSuccess(false); setActiveTab('login') }}
-              className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white py-3 rounded-xl text-sm font-bold transition"
+              className="btn w-full py-3 text-sm"
             >
               Back to Sign In
             </button>
@@ -268,7 +268,7 @@ export default function AuthPage() {
                   <button
                     type="button"
                     onClick={handleGoogle}
-                    className="w-full flex items-center justify-center gap-3 py-3 rounded-xl text-sm font-semibold border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700 transition"
+                    className="btn w-full flex items-center justify-center gap-3 py-3 text-sm border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100"
                   >
                     <svg className="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true">
                       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -366,7 +366,7 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={loginLoading}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 text-white py-3.5 rounded-xl text-sm font-bold transition-all shadow-lg hover:shadow-emerald-500/30 hover:shadow-xl disabled:cursor-not-allowed mt-1"
+                    className="btn w-full py-3.5 text-sm mt-1"
                   >
                     {loginLoading ? (
                       <span className="flex items-center justify-center gap-2">
@@ -510,7 +510,7 @@ export default function AuthPage() {
                   <button
                     type="submit"
                     disabled={signupLoading}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-60 text-white py-3.5 rounded-xl text-sm font-bold transition-all shadow-lg hover:shadow-emerald-500/30 hover:shadow-xl disabled:cursor-not-allowed mt-1"
+                    className="btn w-full py-3.5 text-sm mt-1"
                   >
                     {signupLoading ? (
                       <span className="flex items-center justify-center gap-2">

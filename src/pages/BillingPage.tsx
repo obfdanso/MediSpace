@@ -222,7 +222,7 @@ function PlanTab() {
                 <button
                   onClick={handlePay}
                   disabled={paying || checking}
-                  className="w-full py-3 rounded-xl text-sm font-semibold bg-white text-emerald-600 hover:bg-emerald-50 transition disabled:opacity-60 flex items-center justify-center gap-2"
+                  className="btn bg-white text-emerald-600 [--btn-glow:rgba(255,255,255,0.5)] w-full py-3 text-sm flex items-center justify-center gap-2"
                 >
                   {paying
                     ? <><Loader2 size={16} className="animate-spin" /> Opening Paystack...</>
@@ -232,7 +232,7 @@ function PlanTab() {
                   }
                 </button>
               ) : (
-                <div className="w-full py-3 rounded-xl text-center text-sm font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+                <div className="w-full py-3 rounded-full text-center text-sm font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
                   {isCurrent ? "Active plan" : "Included with Premium"}
                 </div>
               )}
@@ -485,7 +485,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition disabled:opacity-60 shadow-sm"
+        className="btn flex items-center gap-2 px-6 py-3 text-sm"
       >
         {saving ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : "Save Health Profile"}
       </button>
@@ -565,7 +565,7 @@ function RemindersTab({ email }: { email: string }) {
             <Label htmlFor="reminder-time">Time</Label>
             <input id="reminder-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} required className={inputCls} />
           </div>
-          <button type="submit" disabled={busy || !medicine.trim()} className={`${addBtnCls} disabled:opacity-60`}>Add reminder</button>
+          <button type="submit" disabled={busy || !medicine.trim()} className={addBtnCls}>Add reminder</button>
         </form>
         <p className="text-xs text-gray-500 dark:text-gray-400">For a medicine you take twice a day, add it once for each time.</p>
         {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -592,11 +592,7 @@ function PreferencesTab({ theme, toggleTheme, logout }: {
           </div>
           <button
             onClick={toggleTheme}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all ${
-              theme === "dark"
-                ? "bg-gray-900 border-gray-700 text-white hover:bg-gray-800"
-                : "bg-white border-gray-200 text-gray-800 hover:bg-gray-50"
-            }`}
+            className="btn flex items-center gap-2 px-4 py-2 text-sm"
           >
             {theme === "dark"
               ? <><Moon size={15} /> Dark</>
@@ -617,7 +613,7 @@ function PreferencesTab({ theme, toggleTheme, logout }: {
           <div className="border-t border-gray-100 dark:border-gray-800 pt-4">
             <button
               onClick={async () => { await logout(); navigate("/auth"); }}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+              className="btn bg-red-600 [--btn-glow:rgba(220,38,38,0.5)] flex items-center gap-2 px-4 py-2 text-sm"
             >
               Sign Out
             </button>
@@ -680,14 +676,14 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your account, health profile, chats, reminders, symptom diary and payments in one file</p>
           </div>
           <button onClick={download} disabled={busy !== null}
-            className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
+            className="btn px-4 py-2 text-sm">
             {busy === "download" ? "Preparing..." : "Download"}
           </button>
         </div>
         <div className="border-t border-gray-100 dark:border-gray-800 pt-4">
           {!confirming ? (
             <button onClick={() => setConfirming(true)} disabled={busy !== null}
-              className="px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition disabled:opacity-60">
+              className="btn bg-red-600 [--btn-glow:rgba(220,38,38,0.5)] px-4 py-2 text-sm">
               Delete my account
             </button>
           ) : (
@@ -700,11 +696,11 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
               <input id="confirm-delete" value={typed} onChange={e => setTyped(e.target.value)} autoFocus autoComplete="off" className={inputCls} />
               <div className="flex flex-wrap gap-3">
                 <button type="button" onClick={() => { setConfirming(false); setTyped(""); setError(""); }} disabled={busy !== null}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition disabled:opacity-60">
+                  className="btn px-4 py-2 text-sm">
                   Keep my account
                 </button>
                 <button type="submit" disabled={typed.trim().toUpperCase() !== "DELETE" || busy !== null}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition disabled:opacity-60">
+                  className="btn bg-red-600 [--btn-glow:rgba(220,38,38,0.5)] px-4 py-2 text-sm">
                   {busy === "delete" ? "Deleting..." : "Delete forever"}
                 </button>
               </div>
@@ -720,7 +716,7 @@ function YourData({ logout }: { logout: () => Promise<void> }) {
 // ─── Shared UI helpers ────────────────────────────────────────────────────────
 
 const inputCls = "w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition";
-const addBtnCls = "px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition whitespace-nowrap";
+const addBtnCls = "btn px-4 py-2.5 text-sm whitespace-nowrap";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

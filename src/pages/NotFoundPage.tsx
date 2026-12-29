@@ -12,10 +12,10 @@ export default function NotFoundPage() {
           The page you're looking for doesn't exist or has moved.
         </p>
         <div className="flex gap-3">
-          <Link to="/" className="px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors">
+          <Link to="/" className="btn px-5 py-2.5">
             Go home
           </Link>
-          <Link to="/chat" className="px-5 py-2.5 rounded-full border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-900 font-medium transition-colors">
+          <Link to="/chat" className="btn px-5 py-2.5">
             Open chat
           </Link>
         </div>

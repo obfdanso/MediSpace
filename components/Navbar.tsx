@@ -206,7 +206,7 @@ const Navbar = () => {
               {/* Start Chat */}
               <Link
                 to="/chat"
-                className={`bg-emerald-600 text-white font-semibold whitespace-nowrap rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1 ${
+                className={`btn whitespace-nowrap ${
                   isScrolled ? 'px-4 py-2 text-sm' : 'px-5 py-2 text-sm'
                 }`}
               >
@@ -303,13 +303,13 @@ const Navbar = () => {
               <button
                 onClick={() => setShowLogoutConfirm(false)}
                 autoFocus
-                className="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                className="btn flex-1 py-2.5 text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmLogout}
-                className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition"
+                className="btn bg-red-600 [--btn-glow:rgba(220,38,38,0.5)] flex-1 py-2.5 text-sm"
               >
                 Log Out
               </button>
@@ -376,7 +376,7 @@ const Navbar = () => {
                 <button
                   type="submit"
                   disabled={passwordLoading}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white py-2.5 rounded-xl text-sm font-bold transition mt-1 flex items-center justify-center gap-2"
+                  className="btn w-full py-2.5 text-sm mt-1 flex items-center justify-center gap-2"
                 >
                   {passwordLoading ? (
                     <>

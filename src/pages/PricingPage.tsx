@@ -7,7 +7,7 @@ import AuroraShaders from "@/components/ui/aurora";
 import PlanCard from "@/src/components/PlanCard";
 import { getPlans, type Plan } from "@/lib/api";
 
-const button = "w-full py-3 rounded-xl text-center text-sm font-semibold transition";
+const button = "btn w-full py-3 text-center text-sm";
 
 export default function PricingPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
@@ -35,8 +35,8 @@ export default function PricingPage() {
               {plans.map((plan) => (
                 <PlanCard key={plan.id} plan={plan}>
                   {plan.id === "premium"
-                    ? <Link to="/billing" className={`${button} bg-white text-emerald-600 hover:bg-emerald-50`}>Get Premium</Link>
-                    : <Link to="/chat" className={`${button} bg-emerald-600 text-white hover:bg-emerald-700`}>Start free</Link>}
+                    ? <Link to="/billing" className={`${button} bg-white text-emerald-600 [--btn-glow:rgba(255,255,255,0.5)]`}>Get Premium</Link>
+                    : <Link to="/chat" className={button}>Start free</Link>}
                 </PlanCard>
               ))}
             </div>

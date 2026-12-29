@@ -1,7 +1,7 @@
 import { Phone, X } from "lucide-react";
 import type { Emergency } from "@/lib/emergency";
 
-const link = "inline-flex items-center gap-2 rounded-full bg-red-700 hover:bg-red-800 text-white px-4 py-2 text-sm font-semibold transition";
+const link = "btn bg-red-700 [--btn-glow:rgba(220,38,38,0.5)] inline-flex items-center gap-2 px-4 py-2 text-sm";
 
 export default function EmergencyNotice({ kind, onDismiss }: { kind: Emergency; onDismiss: () => void }) {
   const crisis = kind === "crisis";

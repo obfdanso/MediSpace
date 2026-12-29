@@ -248,7 +248,7 @@ export default function ChatSidebar({
               </p>
               <button
                 onClick={() => navigate('/auth')}
-                className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 rounded-full transition"
+                className="btn text-xs px-3.5 py-1.5"
               >
                 Sign in
               </button>

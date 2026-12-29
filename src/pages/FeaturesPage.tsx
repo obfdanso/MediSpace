@@ -42,7 +42,7 @@ export default function FeaturesPage() {
           <div className="text-center mt-12">
             <Link
               to="/chat"
-              className="inline-block px-6 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition-colors"
+              className="btn inline-block px-6 py-3"
             >
               Start a chat
             </Link>

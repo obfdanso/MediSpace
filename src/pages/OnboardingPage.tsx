@@ -383,7 +383,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={() => { addCustomItem('existing_conditions', customCondition); setCustomCondition('') }}
-                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"
+                      className="btn px-4 py-2.5 text-sm"
                     >
                       Add
                     </button>
@@ -431,7 +431,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={() => { addCustomItem('allergies', customAllergy); setCustomAllergy('') }}
-                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"
+                      className="btn px-4 py-2.5 text-sm"
                     >
                       Add
                     </button>
@@ -468,7 +468,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={() => { addCustomItem('current_medications', customMed); setCustomMed('') }}
-                      className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"
+                      className="btn px-4 py-2.5 text-sm"
                     >
                       Add
                     </button>
@@ -647,7 +647,7 @@ export default function OnboardingPage() {
             <button
               onClick={() => setStep(s => s - 1)}
               disabled={step === 0}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition disabled:opacity-0 disabled:pointer-events-none"
+              className="btn flex items-center gap-2 px-5 py-2.5 text-sm disabled:opacity-0 disabled:pointer-events-none"
             >
               <ChevronLeft className="w-4 h-4" /> Back
             </button>
@@ -667,7 +667,7 @@ export default function OnboardingPage() {
               <button
                 onClick={() => setStep(s => s + 1)}
                 disabled={!canProceed()}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                className="btn flex items-center gap-2 px-5 py-2.5 text-sm"
               >
                 Continue <ChevronRight className="w-4 h-4" />
               </button>
@@ -675,7 +675,7 @@ export default function OnboardingPage() {
               <button
                 onClick={handleSubmit}
                 disabled={saving || !profileLoaded}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white transition shadow-md disabled:opacity-60"
+                className="btn flex items-center gap-2 px-6 py-2.5 text-sm"
               >
                 {saving ? (
                   <>
