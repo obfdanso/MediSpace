@@ -93,7 +93,9 @@ export default function ChatUI({
   const markAnimDone = useCallback((id: string) => {
     setAnimDone(prev => new Set(prev).add(id));
   }, []);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Off while the person has scrolled up to read, so typing doesn't pull them down
+  const followRef = useRef(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Bumped whenever the visible conversation changes, so a reply that is
   // still streaming for the previous chat can't write into the new one
@@ -121,9 +123,18 @@ export default function ChatUI({
   }, [user?.id, consentUndecided]);
   const firstName = profile?.full_name?.trim().split(/\s+/)[0];
 
+  // Replies type out after they arrive, so follow the size of the chat, not its messages
+  const hasMessages = messages.length > 0;
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    const box = scrollRef.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => {
+      if (followRef.current) box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(box);
+    observer.observe(box.firstElementChild!);
+    return () => observer.disconnect();
+  }, [hasMessages]);
 
   // Grow the composer with its content, up to a cap
   useEffect(() => {
@@ -137,6 +148,7 @@ export default function ChatUI({
   useEffect(() => {
     if (conversationId !== activeConversationId) {
       viewSeq.current++;
+      followRef.current = true;
       setErrorBanner(null);
       setIsStreaming(false);
     }
@@ -205,6 +217,7 @@ export default function ChatUI({
       { id: userMsgId, role: "user", content: userContent },
       { id: aiMsgId, role: "ai", content: "", streaming: true },
     ]);
+    followRef.current = true;
     setInput("");
     setErrorBanner(null);
     setIsStreaming(true);
@@ -455,7 +468,11 @@ export default function ChatUI({
       ) : (
         <>
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-4">
+          <div
+            ref={scrollRef}
+            onScroll={(e) => { const el = e.currentTarget; followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 10; }}
+            className="flex-1 overflow-y-auto px-4"
+          >
             <div className="max-w-3xl mx-auto w-full pt-4 pb-10 space-y-8">
               {messages.map((msg) =>
                 msg.role === "user" ? (
@@ -498,7 +515,6 @@ export default function ChatUI({
                   </div>
                 )
               )}
-              <div ref={messagesEndRef} />
             </div>
           </div>
 
