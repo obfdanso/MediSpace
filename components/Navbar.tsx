@@ -153,6 +153,11 @@ const Navbar = () => {
                     </button>
                   </li>
                 ))}
+                <li>
+                  <Link to="/pricing" className="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition">
+                    Pricing
+                  </Link>
+                </li>
               </ul>
             )}
 
@@ -273,6 +278,13 @@ const Navbar = () => {
                   {link.label}
                 </button>
               ))}
+              <Link
+                to="/pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+              >
+                Pricing
+              </Link>
               {!isLoggedIn && (
                 <Link
                   to="/auth"
