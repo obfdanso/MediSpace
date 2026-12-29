@@ -64,11 +64,9 @@ export default function LandingPage() {
             custom={2}
             className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-6"
           >
-            {!isLoggedIn && (
-              <Link to="/auth" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
-                Get Started
-              </Link>
-            )}
+            <Link to="/chat" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
+              Ask a question
+            </Link>
           </motion.div>
           <motion.p
             variants={fadeUp}
@@ -77,7 +75,7 @@ export default function LandingPage() {
             custom={3}
             className="text-sm text-gray-600 dark:text-gray-400"
           >
-            Private, secure and available 24/7
+            No account needed. Private and available 24/7.
           </motion.p>
         </div>
       </section>
@@ -166,7 +164,7 @@ export default function LandingPage() {
         >
           {!isLoggedIn && (
             <Link to="/auth" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
-              Try All Features
+              Create a free account
             </Link>
           )}
         </motion.div>
