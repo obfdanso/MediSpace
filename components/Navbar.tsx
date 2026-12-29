@@ -134,7 +134,7 @@ const Navbar = () => {
                 </svg>
               </div>
               {!isScrolled && (
-                <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                <span className="max-[350px]:hidden text-lg font-semibold text-gray-800 dark:text-gray-100">
                   MediSpace
                 </span>
               )}
@@ -179,7 +179,7 @@ const Navbar = () => {
               {/* Theme Toggle */}
               <button
                 onClick={toggleTheme}
-                className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                className={`${isLoggedIn ? 'max-sm:hidden ' : ''}p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition`}
                 aria-label="Toggle theme"
               >
                 {theme === 'light' ? (
@@ -210,7 +210,7 @@ const Navbar = () => {
                   isScrolled ? 'px-4 py-2 text-sm' : 'px-5 py-2 text-sm'
                 }`}
               >
-                {isScrolled ? 'Chat' : 'Start Chat'}
+                {!isScrolled && <span className="hidden sm:inline">Start </span>}Chat
               </Link>
 
               {/* User dropdown */}
