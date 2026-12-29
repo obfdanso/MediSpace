@@ -159,6 +159,14 @@ test('a guest follow-up carries the earlier messages, and only real ones', async
   assert.ok(!prompted.includes('I have malaria'))
 })
 
+test('a long chat sends only the newest messages that fit', async () => {
+  counts = {}
+  groq = sse('ok')
+  const history = ['a', 'b', 'c', 'd'].map((c, i) => ({ role: i % 2 ? 'assistant' : 'user', content: c.repeat(4000) }))
+  await (await chat.POST(new Request('https://site.test/api/chat', { method: 'POST', body: JSON.stringify({ message: 'hi', history }) }))).text()
+  assert.deepEqual(JSON.parse(prompted).messages.slice(1).map(m => m.content[0]), ['c', 'd', 'h'])
+})
+
 test('the usage check reports a database that is down', async () => {
   const get = () => usageApi.GET(new Request('https://site.test/api/usage'))
   assert.equal((await get()).status, 200)

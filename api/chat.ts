@@ -14,6 +14,9 @@ import { findEmergency } from '../lib/emergency'
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const MAX_MESSAGE_LENGTH = 4000
 const HISTORY_LIMIT = 20
+// The free AI plan allows about 8,000 tokens a minute, instructions and reply included.
+// shortcut: counts characters (about 4 to a token), raise it when the AI plan is upgraded
+const HISTORY_CHARACTERS = 10_000
 const GUEST_HISTORY_LIMIT = 6
 const MAX_REPLY_LENGTH = 8000
 const DEFAULT_MODEL = 'openai/gpt-oss-120b'
@@ -112,7 +115,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const messages: ChatMessage[] = [
     { role: 'system', content: buildSystemPrompt(topic, healthProfile, sources) },
-    ...history.map(m => m.role === 'assistant' ? { ...m, content: withoutSources(m.content) } : m),
+    ...recent(history.map(m => m.role === 'assistant' ? { ...m, content: withoutSources(m.content) } : m)),
     { role: 'user', content: message },
   ]
 
@@ -266,6 +269,14 @@ export async function POST(req: Request): Promise<Response> {
       ...guestCookie(caller),
     },
   })
+}
+
+/** The newest messages that fit, so a long chat never grows too big for the AI. */
+function recent(history: ChatMessage[]): ChatMessage[] {
+  let room = HISTORY_CHARACTERS
+  let start = history.length
+  while (start > 0 && (room -= history[start - 1].content.length) >= 0) start--
+  return history.slice(start)
 }
 
 /** Guests' chats aren't saved, so their browser sends the last few messages along. */
