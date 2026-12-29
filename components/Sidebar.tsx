@@ -308,7 +308,7 @@ export default function ChatSidebar({
                   Billing & plan
                   {isPro && (
                     <span className="ml-auto text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                      <Zap size={10} /> Pro
+                      <Zap size={10} /> Premium
                     </span>
                   )}
                 </button>
@@ -349,7 +349,7 @@ export default function ChatSidebar({
                 <span className="flex-1 min-w-0 text-left">
                   <span className="block text-sm font-medium text-stone-900 dark:text-stone-100 truncate">{displayName}</span>
                   <span className="block text-xs text-stone-600 dark:text-stone-400">
-                    {!isLoggedIn ? 'Not signed in' : isPro ? 'Pro plan' : 'Free plan'}
+                    {!isLoggedIn ? 'Not signed in' : isPro ? 'Premium plan' : 'Free plan'}
                   </span>
                 </span>
                 <ChevronsUpDown size={15} className="text-stone-500 dark:text-stone-400 flex-shrink-0" />

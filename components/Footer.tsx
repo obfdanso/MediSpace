@@ -18,7 +18,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
-              Your intelligent health companion, available 24/7 to help you make informed decisions about your wellbeing.
+              Clear health information in plain language, so you know what to ask your doctor or pharmacist.
             </p>
           </div>
 
@@ -96,7 +96,7 @@ export default function Footer() {
           
           {/* Compliance Badges */}
           <div className="flex justify-center gap-6 mt-6 flex-wrap">
-            {['Encrypted connections', 'Never sold or shared for ads', 'Available 24/7'].map((badge) => (
+            {['Encrypted connections', 'Never sold or shared for ads'].map((badge) => (
               <div
                 key={badge}
                 className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-full text-xs text-gray-600 dark:text-gray-400 hover:scale-105 transition-transform duration-200"

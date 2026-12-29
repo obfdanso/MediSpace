@@ -215,10 +215,6 @@ export default function AuthPage() {
               </div>
             ))}
           </div>
-
-          <p className="mt-10 text-white/90 text-sm italic">
-            "The future of personal healthcare is intelligent, accessible, and always available."
-          </p>
         </div>
 
         {/* Right: Auth card */}
@@ -548,10 +544,6 @@ export default function AuthPage() {
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <Lock className="w-3.5 h-3.5 text-emerald-500" />
                   Encrypted connections
-                </div>
-                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                  24/7 Available
                 </div>
               </div>
             </div>

@@ -120,7 +120,7 @@ export default function LandingPage() {
           {[
             { title: 'Allergy Checker', desc: 'Flag common allergy risks for medications and ingredients.', Icon: ShieldCheck },
             { title: 'Drug Interactions', desc: 'Spot risky combinations with prescriptions and OTC meds.', Icon: FlaskConical },
-            { title: 'Drug Information Lookup', desc: 'Uses, dosage, side effects, warnings — in one place.', Icon: FileSearch },
+            { title: 'Drug Information Lookup', desc: 'Uses, dosage, side effects and warnings in one place.', Icon: FileSearch },
             { title: 'Symptom Analysis', desc: 'Understand symptoms and when to seek medical help.', Icon: ClipboardList },
             { title: 'Emergency Guidance', desc: 'Quick steps for overdose or severe reactions.', Icon: AlertTriangle },
             { title: 'AI Consultation', desc: "Ask questions in plain language, anytime you're unsure.", Icon: Sparkles }
@@ -340,17 +340,14 @@ export default function LandingPage() {
       >
         <div className="text-center">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-8 leading-tight">
-            Experience MediSpace Today
+            Ask Your First Question
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
-            Ask your first question now, no account needed.
+            No account needed.
           </p>
           <Link to="/chat" className="inline-block bg-emerald-600 text-white px-8 py-4 rounded-full text-base font-medium transition-all duration-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] hover:-translate-y-1">
             Try AI Chat
           </Link>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-6">
-            Private, secure and available 24/7
-          </p>
         </div>
       </motion.section>
       </main>
