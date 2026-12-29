@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { useTheme } from "./ThemeProvider";
 import { MotionConfig, motion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import {
@@ -30,6 +31,7 @@ const fadeIn: Variants = {
 
 export default function LandingPage() {
   const { isLoggedIn } = useAuth()
+  const dark = useTheme().theme === 'dark' ? '-dark' : ''
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen">
@@ -218,7 +220,7 @@ export default function LandingPage() {
             viewport={{ once: true, amount: 0.3 }}
             className="flex items-center justify-center"
           >
-            <img src="/preview-diary.jpg" alt="A sample symptom diary summary for a doctor, listing conditions, allergies, medicines and recorded symptoms" width={1044} height={1224} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
+            <img src={`/preview-diary${dark}.jpg`} alt="A sample symptom diary summary for a doctor, listing conditions, allergies, medicines and recorded symptoms" width={1044} height={1224} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
           </motion.div>
         </div>
 
@@ -230,7 +232,7 @@ export default function LandingPage() {
             viewport={{ once: true, amount: 0.3 }}
             className="flex items-center justify-center"
           >
-            <img src="/preview-chat.jpg" alt="A sample chat where MediSpace explains that amoxicillin is not suitable for someone allergic to penicillin" width={1440} height={1140} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
+            <img src={`/preview-chat${dark}.jpg`} alt="A sample chat where MediSpace explains that amoxicillin is not suitable for someone allergic to penicillin" width={1440} height={1140} loading="lazy" className="w-full h-auto max-w-lg rounded-2xl border border-gray-200 dark:border-gray-800 shadow-xl" />
           </motion.div>
           <motion.div
             variants={fadeUp}
