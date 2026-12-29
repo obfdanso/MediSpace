@@ -36,7 +36,7 @@ export default function AboutPage() {
             </p>
             <h2 className="pt-2 text-xl font-semibold text-gray-900 dark:text-white">Who makes it</h2>
             <p>
-              MediSpace is designed and built by Danso, a developer in Ghana. It is not run by a hospital or clinic.
+              MediSpace is designed and built by Danso and his team in Ghana. It is not run by a hospital or clinic.
             </p>
             <h2 className="pt-2 text-xl font-semibold text-gray-900 dark:text-white">How we check it</h2>
             <p>
