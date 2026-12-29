@@ -197,6 +197,7 @@ export async function POST(req: Request): Promise<Response> {
       let reply = ''
       let buffer = ''
       let cutShort = false
+      let complete = false
 
       try {
         while (true) {
@@ -209,11 +210,12 @@ export async function POST(req: Request): Promise<Response> {
           for (const line of lines) {
             if (!line.startsWith('data: ')) continue
             const raw = line.slice(6).trim()
-            if (raw === '[DONE]') continue
+            if (raw === '[DONE]') { complete = true; continue }
             let chunk: string | undefined
             try {
               const choice = JSON.parse(raw)?.choices?.[0]
               chunk = choice?.delta?.content
+              if (choice?.finish_reason) complete = true
               if (choice?.finish_reason === 'length') cutShort = true
             } catch { /* ignore partial lines */ }
             // Some models write citations as 【1】
@@ -226,6 +228,8 @@ export async function POST(req: Request): Promise<Response> {
         }
 
         if (!reply) throw new Error('The model sent an empty reply')
+        // Half a health answer could mislead, so it isn't saved as a whole one
+        if (!complete) throw new Error('The reply broke off')
 
         const ending = (cutShort ? CUT_SHORT : '') + sourcesLine(reply, sources)
         if (ending) {

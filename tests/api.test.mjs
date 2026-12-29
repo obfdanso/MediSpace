@@ -173,6 +173,12 @@ test('a reply that hits its length limit says so', async () => {
   assert.match(saved[1].content, /^Take one\n\n\*This answer reached its length limit/)
 })
 
+test('a reply that breaks off is refunded and removed, not saved as complete', async () => {
+  groq = () => new Response('data: {"choices":[{"delta":{"content":"Never take"}}]}\n\ndata: {"error":{"message":"overloaded"}}\n\n')
+  assert.match((await ask()).text, /"type":"error"/)
+  assert.ok(calls.includes('POST rpc/refund_message') && calls.includes('DELETE conversations'))
+})
+
 test('a stalled reply is given up on, refunded and removed', async t => {
   t.mock.method(AbortSignal, 'timeout', () => AbortSignal.abort())
   groq = () => new Response(new ReadableStream({ start: c => c.error(new Error('timed out')) }))
