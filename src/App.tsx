@@ -1,5 +1,5 @@
 import { useEffect, lazy, Suspense } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthContext";
 import { useAuth } from "@/components/AuthContext";
@@ -104,8 +104,19 @@ function usePageTitle() {
   }, [pathname]);
 }
 
+// New pages open at the top; going back keeps the browser's saved position
+function useScrollToTop() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useEffect(() => {
+    if (type !== "POP") window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+}
+
 function AppRoutes() {
   usePageTitle();
+  useScrollToTop();
   return (
     <Suspense fallback={<PageSpinner />}>
     <Routes>
