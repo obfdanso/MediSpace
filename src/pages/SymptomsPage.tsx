@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2, Printer, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthContext";
@@ -37,19 +37,24 @@ export default function SymptomsPage() {
   }, [isLoggedIn, isLoading]);
 
   // Both or nothing: a summary with a part missing could mislead a doctor
+  const latest = useRef(0);
   const load = async () => {
     if (!user) return;
+    // A slow answer for a range picked earlier must not replace the current one
+    const turn = ++latest.current;
     try {
       const [found, hp] = await Promise.all([getSymptoms(days), getHealthProfile(user.id)]);
+      if (turn !== latest.current) return;
       setLogs(found);
       setHealth(hp);
       setError("");
     } catch {
+      if (turn !== latest.current) return;
       setLogs(null);
       setError("We couldn't load your diary. Please reload the page or try again later.");
     }
   };
-  useEffect(() => { load(); }, [user?.id, days]);
+  useEffect(() => { setLogs(null); load(); }, [user?.id, days]);
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
