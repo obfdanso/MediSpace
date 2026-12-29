@@ -22,8 +22,11 @@ test('danger signs are spotted', () => {
     'I took 20 paracetamol', 'I took a whole bottle of pills', 'he drank DDT', 'my baby swallowed a battery', 'I can barely breathe', 'it hurts to breathe',
     'my chest feels tight', 'tightness in my chest', 'he is having a fit', 'my baby is not responding', 'he cannot move one side of his body',
     'her lips are blue', 'my son is turning blue', 'he is gasping for air', 'he got an electric shock', 'I have been stabbed',
+    "she isn't breathing", 'my baby isnt breathing', 'he is no longer breathing', 'my chest is paining me', 'chest dey pain me', "he isn't waking up", "she isn't responding",
+    "my father doesn't wake up", 'I took twenty paracetamol tablets', 'I took a lot of paracetamol', 'I took all my pills', 'I took 20 500mg paracetamol',
+    'I am having trouble catching my breath', "I can't feel my left arm", 'sudden weakness on one side',
   ]) assert.equal(findEmergency(t), 'medical', t)
-  for (const t of ['I want to kill myself', 'having suicidal thoughts', 'i want to die', "I don't want to live anymore", 'I keep hurting myself', 'I want to end my life', 'I want to kill my self', 'I dont want to be here anymore', 'they are better off dead without me'])
+  for (const t of ['I want to kill myself', 'having suicidal thoughts', 'i want to die', "I don't want to live anymore", 'I keep hurting myself', 'I want to end my life', 'I want to kill my self', 'I dont want to be here anymore', 'they are better off dead without me', 'I have no reason to live', 'life is not worth living'])
     assert.equal(findEmergency(t), 'crisis', t)
 })
 
@@ -32,6 +35,7 @@ test('everyday questions are left alone', () => {
     'What could be causing my headaches?', 'How much water should I drink a day?', 'Tips for better sleep', 'Explain my blood pressure reading',
     'I have a chest cold', 'is heartburn normal', 'breathing exercises for stress', 'my diet is going well', 'which foods lower cholesterol', 'I took 2 paracetamol tablets',
     'I took 500 mg paracetamol', 'I drank a whole bottle of water', 'my rash is not responding to treatment', 'how do I keep fit', 'what is the blue pill for', 'my shoulders feel tight',
+    "my skin isn't responding to treatment", 'I took two tablets of paracetamol', 'I had chest physiotherapy', 'I wake up tired',
   ]) assert.equal(findEmergency(t), null, t)
 })
 
