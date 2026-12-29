@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/components/AuthContext'
 import { getHealthProfile, upsertHealthProfile, upsertProfile, setAiConsent } from '@/lib/supabase'
+import { addToList } from '@/lib/health'
 import HealthConsent from '@/src/components/HealthConsent'
 import { ChevronRight, ChevronLeft, Check } from 'lucide-react'
 
@@ -114,12 +115,7 @@ export default function OnboardingPage() {
   }
 
   const addCustomItem = (key: 'existing_conditions' | 'allergies' | 'current_medications', value: string) => {
-    const trimmed = value.trim()
-    if (!trimmed) return
-    setData(prev => ({
-      ...prev,
-      [key]: prev[key].includes(trimmed) ? prev[key] : [...prev[key].filter(i => i !== 'None'), trimmed],
-    }))
+    setData(prev => ({ ...prev, [key]: addToList(prev[key], value) }))
   }
 
   const removeItem = (key: 'existing_conditions' | 'allergies' | 'current_medications', item: string) => {
@@ -166,9 +162,10 @@ export default function OnboardingPage() {
       height_cm: data.height_cm ? parseFloat(data.height_cm) : null,
       weight_kg: data.weight_kg ? parseFloat(data.weight_kg) : null,
       blood_type: data.blood_type || null,
-      existing_conditions: data.existing_conditions,
-      allergies: data.allergies,
-      current_medications: data.current_medications,
+      // Something typed without pressing Add still counts
+      existing_conditions: addToList(data.existing_conditions, customCondition),
+      allergies: addToList(data.allergies, customAllergy),
+      current_medications: addToList(data.current_medications, customMed),
       smoking_status: data.smoking_status || null,
       alcohol_consumption: data.alcohol_consumption || null,
       exercise_frequency: data.exercise_frequency || null,

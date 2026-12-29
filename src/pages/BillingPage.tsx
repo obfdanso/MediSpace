@@ -6,6 +6,7 @@ import { useTheme } from "@/components/ThemeProvider";
 import { getHealthProfile, upsertHealthProfile, isPremium, setAiConsent, exportMyData, getReminders, addReminder, deleteReminder } from "@/lib/supabase";
 import type { Reminder } from "@/lib/supabase";
 import { getPlans, startCheckout, verifyPayment, deleteAccount, remindersReady } from "@/lib/api";
+import { addToList } from "@/lib/health";
 import HealthConsent from "@/src/components/HealthConsent";
 import type { Plan } from "@/lib/api";
 
@@ -354,9 +355,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
   };
 
   const addItem = (key: "existing_conditions" | "allergies" | "current_medications", val: string) => {
-    const t = val.trim();
-    if (!t) return;
-    setData(prev => ({ ...prev, [key]: prev[key].includes(t) ? prev[key] : [...prev[key].filter(i => i !== "None"), t] }));
+    setData(prev => ({ ...prev, [key]: addToList(prev[key], val) }));
   };
 
   const removeItem = (key: "existing_conditions" | "allergies" | "current_medications", item: string) =>
@@ -366,6 +365,16 @@ function ProfileForm({ userId }: { userId: string | null }) {
     if (!userId) return;
     setSaving(true);
     setMessage(null);
+    // Something typed without pressing Add still counts
+    const lists = {
+      existing_conditions: addToList(data.existing_conditions, customCondition),
+      allergies: addToList(data.allergies, customAllergy),
+      current_medications: addToList(data.current_medications, customMed),
+    };
+    setData(prev => ({ ...prev, ...lists }));
+    setCustomCondition("");
+    setCustomAllergy("");
+    setCustomMed("");
     // First, so switching it off works even if saving the rest fails
     const { error: consentError } = await setAiConsent(consent);
     if (consentError) {
@@ -380,9 +389,7 @@ function ProfileForm({ userId }: { userId: string | null }) {
       height_cm: data.height_cm ? parseFloat(data.height_cm) : null,
       weight_kg: data.weight_kg ? parseFloat(data.weight_kg) : null,
       blood_type: data.blood_type || null,
-      existing_conditions: data.existing_conditions,
-      allergies: data.allergies,
-      current_medications: data.current_medications,
+      ...lists,
       smoking_status: data.smoking_status || null,
       alcohol_consumption: data.alcohol_consumption || null,
       exercise_frequency: data.exercise_frequency || null,

@@ -2,11 +2,12 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 
-let vite, summarise, findEmergency, passwordProblem
+let vite, summarise, findEmergency, passwordProblem, addToList
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
   ;({ findEmergency } = await vite.ssrLoadModule('/lib/emergency.ts'))
   ;({ summarise } = await vite.ssrLoadModule('/lib/symptoms.ts'))
+  ;({ addToList } = await vite.ssrLoadModule('/lib/health.ts'))
   ;({ passwordProblem } = await vite.ssrLoadModule('/lib/password.ts'))
 })
 after(() => vite.close())
@@ -46,6 +47,12 @@ test('symptoms are grouped with the right counts, average and dates', () => {
     { symptom: 'Headache', times: 3, average: 4.3, worst: 7, first: '2026-12-01T10:00:00+00:00', last: '2026-12-05T10:00:00+00:00' },
     { symptom: 'Cough', times: 1, average: 9, worst: 9, first: '2026-12-03T10:00:00+00:00', last: '2026-12-03T10:00:00+00:00' },
   ])
+})
+
+test('a typed allergy is added once and replaces None', () => {
+  assert.deepEqual(addToList(['None'], ' Ibuprofen '), ['Ibuprofen'])
+  assert.deepEqual(addToList(['Ibuprofen'], 'Ibuprofen'), ['Ibuprofen'])
+  assert.deepEqual(addToList(['None'], '  '), ['None'])
 })
 
 test('weak or mismatched passwords are refused', () => {
