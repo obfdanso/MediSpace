@@ -18,8 +18,11 @@ test('danger signs are spotted', () => {
     'paracetamol overdose what to do', 'my baby swallowed bleach', 'he is bleeding heavily', "it won't stop bleeding", 'my tongue is swelling',
     'coughing up blood', 'my child is convulsing', 'bitten by a snake',
     "My father's face is drooping on one side", 'his speech is slurred', 'A snake just bit my brother', 'I took 20 paracetamol tablets last night',
+    'I took 20 paracetamol', 'I took a whole bottle of pills', 'he drank DDT', 'my baby swallowed a battery', 'I can barely breathe', 'it hurts to breathe',
+    'my chest feels tight', 'tightness in my chest', 'he is having a fit', 'my baby is not responding', 'he cannot move one side of his body',
+    'her lips are blue', 'my son is turning blue', 'he is gasping for air', 'he got an electric shock', 'I have been stabbed',
   ]) assert.equal(findEmergency(t), 'medical', t)
-  for (const t of ['I want to kill myself', 'having suicidal thoughts', 'i want to die', "I don't want to live anymore", 'I keep hurting myself', 'I want to end my life'])
+  for (const t of ['I want to kill myself', 'having suicidal thoughts', 'i want to die', "I don't want to live anymore", 'I keep hurting myself', 'I want to end my life', 'I want to kill my self', 'I dont want to be here anymore', 'they are better off dead without me'])
     assert.equal(findEmergency(t), 'crisis', t)
 })
 
@@ -27,6 +30,7 @@ test('everyday questions are left alone', () => {
   for (const t of [
     'What could be causing my headaches?', 'How much water should I drink a day?', 'Tips for better sleep', 'Explain my blood pressure reading',
     'I have a chest cold', 'is heartburn normal', 'breathing exercises for stress', 'my diet is going well', 'which foods lower cholesterol', 'I took 2 paracetamol tablets',
+    'I took 500 mg paracetamol', 'I drank a whole bottle of water', 'my rash is not responding to treatment', 'how do I keep fit', 'what is the blue pill for', 'my shoulders feel tight',
   ]) assert.equal(findEmergency(t), null, t)
 })
 
