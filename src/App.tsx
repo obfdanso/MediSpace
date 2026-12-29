@@ -9,6 +9,7 @@ const Chat = lazy(() => import("./pages/Chat"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const PricingPage = lazy(() => import("./pages/PricingPage"));
 const FaqPage = lazy(() => import("./pages/FaqPage"));
 const SafetyPage = lazy(() => import("./pages/SafetyPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
@@ -86,6 +87,7 @@ const TITLES: Record<string, string> = {
   "/about": "About",
   "/contact": "Contact",
   "/features": "Features",
+  "/pricing": "Pricing",
   "/faq": "FAQ",
   "/safety": "Safety & Privacy",
   "/billing": "Plans & Billing",
@@ -146,6 +148,7 @@ function AppRoutes() {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/features" element={<FeaturesPage />} />
+      <Route path="/pricing" element={<PricingPage />} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/safety" element={<SafetyPage />} />
       <Route path="/services" element={<Navigate to="/features" replace />} />
