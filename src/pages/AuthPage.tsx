@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTheme } from '@/components/ThemeProvider'
 import { useAuth } from '@/components/AuthContext'
 import { supabase, googleSignInEnabled } from '@/lib/supabase'
@@ -12,7 +12,6 @@ export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<Tab>('login')
   const { theme, toggleTheme } = useTheme()
   const { signIn, signUp } = useAuth()
-  const navigate = useNavigate()
 
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
@@ -75,14 +74,8 @@ export default function AuthPage() {
     setLoginLoading(true)
     const { error } = await signIn(loginEmail, loginPassword)
     setLoginLoading(false)
-    if (error) {
-      setLoginError(error)
-      return
-    }
-    // Small delay to let profile state settle
-    setTimeout(() => {
-      navigate('/')
-    }, 100)
+    // Once signed in, AuthGuard takes them back to where they were
+    if (error) setLoginError(error)
   }
 
   const handleSignup = async (e: React.FormEvent) => {

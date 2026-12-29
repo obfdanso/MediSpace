@@ -69,7 +69,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     </div>
   )
   if (isLoggedIn) {
-    return <Navigate to="/" replace />
+    return <Navigate to={lastPage()} replace />
   }
   return <>{children}</>
 }
@@ -104,6 +104,22 @@ function usePageTitle() {
   }, [pathname]);
 }
 
+// Remembers where someone was before signing in, so they return there after.
+// Only this site's own pages are kept, so a crafted link can't send them elsewhere.
+const SIGN_IN_PAGES = ["/auth", "/auth/callback", "/reset-password", "/onboarding"];
+
+function useRememberPage() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if (!(pathname in TITLES) || SIGN_IN_PAGES.includes(pathname)) return;
+    try { sessionStorage.setItem("last-page", pathname + search); } catch { /* storage unavailable */ }
+  }, [pathname, search]);
+}
+
+function lastPage() {
+  try { return sessionStorage.getItem("last-page") ?? "/"; } catch { return "/"; }
+}
+
 // New pages open at the top; going back keeps the browser's saved position
 function useScrollToTop() {
   const { pathname } = useLocation();
@@ -117,6 +133,7 @@ function useScrollToTop() {
 function AppRoutes() {
   usePageTitle();
   useScrollToTop();
+  useRememberPage();
   return (
     <Suspense fallback={<PageSpinner />}>
     <Routes>
@@ -161,7 +178,7 @@ function AuthCallbackPage() {
   }
   if (!isLoggedIn) return <Navigate to="/auth?failed=1" replace />
   if (!profile || !profile.onboarding_completed) return <Navigate to="/onboarding" replace />
-  return <Navigate to="/" replace />
+  return <Navigate to={lastPage()} replace />
 }
 
 export default function App() {
