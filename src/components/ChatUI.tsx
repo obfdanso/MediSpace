@@ -501,7 +501,7 @@ export default function ChatUI({
                       )}
                     </div>
                     {!msg.streaming && animDone.has(msg.id) && (
-                      <div className="mt-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
+                      <div className="mt-2 flex items-center gap-1 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
                         <button
                           onClick={() => handleCopy(msg)}
                           className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-200 transition"

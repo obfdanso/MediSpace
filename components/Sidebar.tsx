@@ -279,7 +279,7 @@ export default function ChatSidebar({
                         onClick={e => handleDelete(conv.id, e)}
                         title="Delete chat"
                         aria-label={`Delete chat: ${conv.title}`}
-                        className="ml-1 p-1 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition flex-shrink-0"
+                        className="ml-1 p-1 rounded [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus:opacity-100 text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition flex-shrink-0"
                       >
                         <Trash2 size={14} />
                       </button>
