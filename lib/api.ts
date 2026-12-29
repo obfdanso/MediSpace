@@ -35,6 +35,8 @@ export async function sendChatMessage(params: {
   message: string
   conversationId?: string | null
   topic?: string | null
+  /** Earlier messages, for guests only: signed-in chats are read from the database */
+  history?: { role: 'user' | 'assistant'; content: string }[]
   onChunk: (chunk: string) => void
   /** Called as soon as the reply is complete, before the stream closes */
   onDone?: (result: ChatResult) => void
@@ -50,6 +52,7 @@ export async function sendChatMessage(params: {
       message: params.message,
       conversationId: params.conversationId ?? undefined,
       topic: params.topic ?? undefined,
+      history: params.history,
     }),
   })
   } catch {

@@ -14,6 +14,8 @@ import { findEmergency } from '../lib/emergency'
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const MAX_MESSAGE_LENGTH = 4000
 const HISTORY_LIMIT = 20
+const GUEST_HISTORY_LIMIT = 6
+const MAX_REPLY_LENGTH = 8000
 const DEFAULT_MODEL = 'openai/gpt-oss-120b'
 // Preferred general chat models, best first, used if the configured one is gone
 // Remembered for the life of this server instance once a fallback is found
@@ -26,7 +28,7 @@ export async function POST(req: Request): Promise<Response> {
   const apiKey = env('GROQ_API_KEY')
   if (!apiKey) return json({ error: 'The AI service is not set up yet.' }, 503)
 
-  let body: { message?: unknown; conversationId?: unknown; topic?: unknown }
+  let body: { message?: unknown; conversationId?: unknown; topic?: unknown; history?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -94,6 +96,8 @@ export async function POST(req: Request): Promise<Response> {
         .from('health_profiles').select('*').eq('user_id', caller.userId).maybeSingle()
       healthProfile = hp as HealthProfile | null
     }
+  } else {
+    history = guestHistory(body.history)
   }
 
   // ── Ask the model ─────────────────────────────────────────────────────────
@@ -262,6 +266,15 @@ export async function POST(req: Request): Promise<Response> {
       ...guestCookie(caller),
     },
   })
+}
+
+/** Guests' chats aren't saved, so their browser sends the last few messages along. */
+function guestHistory(sent: unknown): ChatMessage[] {
+  if (!Array.isArray(sent)) return []
+  return sent.slice(-GUEST_HISTORY_LIMIT).flatMap(m =>
+    (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string'
+      ? [{ role: m.role, content: m.content.slice(0, MAX_REPLY_LENGTH) }]
+      : [])
 }
 
 function askGroq(apiKey: string, model: string, messages: ChatMessage[]) {

@@ -227,6 +227,7 @@ export default function ChatUI({
         message: userContent,
         conversationId: activeConversationId,
         topic,
+        history: isLoggedIn ? undefined : messages.slice(-6).map((m) => ({ role: m.role === "ai" ? "assistant" as const : "user" as const, content: m.content })),
         onChunk: (chunk: string) => {
           setMessages((prev) =>
             prev.map((m) =>
