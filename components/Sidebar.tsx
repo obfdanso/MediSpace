@@ -76,13 +76,14 @@ export default function ChatSidebar({
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768
-      setIsMobile(mobile)
-      if (mobile) setIsOpen(false)
+    // Not the resize event: a phone's keyboard opening fires it too
+    const phone = window.matchMedia('(max-width: 767.98px)')
+    const onChange = () => {
+      setIsMobile(phone.matches)
+      if (phone.matches) setIsOpen(false)
     }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
+    phone.addEventListener('change', onChange)
+    return () => phone.removeEventListener('change', onChange)
   }, [])
 
   useEffect(() => {
