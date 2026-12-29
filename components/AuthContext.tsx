@@ -86,7 +86,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = async () => {
-    await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut()
+    if (!error) return
+    // Supabase stays signed in when it can't be reached. Forget the account on
+    // this device anyway, so the next person to use it can't see it
+    Object.keys(localStorage).filter(key => /^sb-.+-auth-token/.test(key)).forEach(key => localStorage.removeItem(key))
+    setSession(null)
+    setUser(null)
+    setProfile(null)
   }
 
   const updatePassword = async (newPassword: string) => {
